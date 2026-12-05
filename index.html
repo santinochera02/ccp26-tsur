@@ -12,11 +12,18 @@
 <body>
   <main id="viewer" class="viewer" aria-label="Carpeta digital Centro Cultural Prado">
 
-    <!-- Página -->
+    <!-- Revista: la A2 abierta (dos A3); la hoja derecha se dobla sobre el lomo -->
     <div class="stage" id="stage">
-      <div class="page-wrap" id="pageWrap">
-        <img id="pageImg" class="page-img" alt="" draggable="false" />
-        <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <div class="zoom" id="zoom">
+        <div class="book" id="book">
+          <div class="pg pg-l" id="pgL"><i class="sh"></i></div>
+          <div class="pg pg-r" id="pgR"><i class="sh"></i></div>
+          <div class="leaf" id="leaf">
+            <div class="face front" id="leafF"><i class="sh"></i></div>
+            <div class="face back" id="leafB"><i class="sh"></i></div>
+          </div>
+          <div class="spine" aria-hidden="true"></div>
+        </div>
       </div>
       <div class="spinner" id="spinner" aria-hidden="true"></div>
 
@@ -49,7 +56,7 @@
     </nav>
 
     <!-- Pista de uso (se oculta tras la primera interacción) -->
-    <div class="hint" id="hint">Deslizá, usá las flechas o tocá los bordes · doble toque para acercar</div>
+    <div class="hint" id="hint">Agarrá la página y pasala · doble toque para acercar</div>
   </main>
 
   <noscript>

@@ -11,3 +11,6 @@ node_modules/
 # python
 __pycache__/
 tools/.venv/
+
+# local
+.claude/

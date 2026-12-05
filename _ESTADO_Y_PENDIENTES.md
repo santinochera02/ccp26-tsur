@@ -1,0 +1,95 @@
+# Carpeta digital CCP — ESTADO y PENDIENTES
+
+> Nota de traspaso (no es parte del sitio). Última actualización: **2026-12-05**.
+> Para retomar desde otra cuenta/sesión: leé esto primero. Todo lo del proyecto
+> está en esta carpeta.
+
+---
+
+## Qué es
+Visor web de las láminas del TFC (Centro Cultural Prado), pensado para abrirse
+con un **QR desde la entrega impresa**. Idea de referencia que le gustó a Santiago:
+`del-nombre-al-plato.vercel.app` (un fanzine digital que se pasa página a página).
+
+Sitio **estático**, sin build ni dependencias (HTML + CSS + JS vanilla).
+
+## Links y accesos
+- **Online (producción):** https://ccp26-tsur.vercel.app  ← el QR apunta acá (fijo).
+- **GitHub:** https://github.com/santinochera02/ccp26-tsur (cuenta `santinochera02`, repo público).
+- **Vercel:** proyecto `ccp26-tsur`, plan Hobby, **auto-deploy** del branch `main`.
+- **Carpeta local (este repo):** `G:\Mi unidad\TFC 2026\CLAUDE INSUMOS\carpeta-digital`
+  (git ya inicializado, `origin` configurado; el push ya quedó autorizado en este equipo).
+
+## Flujo de trabajo (IMPORTANTE)
+Cada cambio se publica solo:
+```
+git add -A
+git commit -m "..."
+git push origin main      # Vercel redeploya en ~30 s; la URL y el QR NO cambian
+```
+Commits terminan con: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+
+## Estructura
+```
+carpeta-digital/
+├─ index.html            # cáscara del visor
+├─ assets/
+│  ├─ styles.css         # estilo (fondo tinta #1d1d1b, azul RGB de acento)
+│  └─ viewer.js          # motor: navegación, swipe, zoom, teclado, transición
+├─ pages/
+│  ├─ pages.json         # ORDEN y nombres de las páginas  ← se edita acá
+│  └─ *.webp             # una imagen por página
+├─ tools/
+│  ├─ pdf_to_pages.py    # convierte los PDF de las láminas a WebP + arma pages.json
+│  └─ make_qr.py         # genera el QR (SVG + PNG) a la URL
+├─ qr/                   # QR definitivo (ccp26-tsur.svg / .png) → ya apunta a la URL buena
+└─ vercel.json
+```
+
+## Cómo cargar láminas (conversor)
+Los PDF finales están en:
+`G:\Mi unidad\TFC 2026\02_2DO SEM\00_ENTREGA FINAL\VINCULOS IN DESIGN\<DISCIPLINA>\`
+(131 PDF en total, uno por lámina, agrupados por disciplina: ESTRUCTURAS, ELECTRICA, etc.)
+
+```
+python tools/pdf_to_pages.py --src "<carpeta de la disciplina>" --disc "Estructuras" --dpi 200
+```
+Rasteriza con PyMuPDF a WebP 200 dpi y reescribe `pages/pages.json`. (Pesos: ~200 KB–1 MB por lámina.)
+
+## Estado actual (lo que está PUBLICADO)
+- Publicado como **PRUEBA** con **ESTRUCTURAS** (13 láminas A2 **enteras**).
+- **Falta** cargar el resto de las disciplinas (Santiago avisó que la carpeta **todavía no está terminada**; NO cargar todo aún — él va a ir puliendo).
+
+## Qué tiene el visor hoy
+- Navegación: swipe, flechas ← →, botones, toque en los bordes.
+- Zoom: pinch y doble toque (los WebP a 200 dpi se dejan leer las cotas).
+- Deep-link por página con hash `#p3`.
+- **Pliegue central:** sombra sutil al centro de cada A2 marcando la separación de las dos A3.
+- **Vuelta de página tipo revista** (ver abajo).
+
+---
+
+## ✅ Navegación tipo REVISTA (resuelto 05/12, falta OK de Santiago y publicar)
+Lo que quería Santiago: *"que corra como una revista: ves la A2 abierta y agarrás la
+página derecha y la corrés a la izquierda"*.
+- Se ve siempre la **A2 entera abierta** (izq. = A3 izquierda, der. = A3 derecha, lomo al centro).
+- La **hoja derecha se agarra y se dobla en 3D sobre el lomo** hacia la izquierda; su dorso
+  es la A3 izquierda de la lámina siguiente, y debajo aparece la A3 derecha. Hacia atrás, igual al revés.
+- La hoja sigue al dedo/mouse; al soltar termina la vuelta (o vuelve si no se pasó del ~35 %).
+  Toque en los bordes, flechas, teclado, rueda: vuelta animada.
+- Las imágenes siguen siendo la A2 entera: cada página muestra su mitad por CSS (no se parten archivos).
+- **Descartado:** (1) partir en dos imágenes; (2) "cinta continua" que corre de A3 en A3 (probada y rechazada).
+
+## Pendientes menores / ideas sueltas
+- **Etiquetas sin tilde:** salen del nombre de archivo ("Fundacion", "Caratula").
+  Se pueden corregir a mano o con una tabla de nombres lindos por lámina.
+- **Aviso "girá el teléfono":** opcional, para ver las A2 apaisadas más grandes en el celu.
+- **DPI final:** 200 dpi está bien (equilibrio peso/nitidez); 300 = más nítido pero ~el doble de peso.
+- **Láminas enteras vs partidas:** definir qué va entero (caratula, axo) cuando se arme lo de A3.
+- **Orden de disciplinas** para la carpeta completa.
+
+## Qué NO hacer
+- **No partir los PDF** en dos imágenes (rechazado).
+- **No cambiar el slug/URL** `ccp26-tsur` → rompería el QR ya generado.
+- No tocar contraseñas ni logins (los hace Santiago).
+- Mantener la línea gráfica: minimalista, fondo tinta #1d1d1b, blanco de lámina, azul RGB de acento, Helvetica Neue.
