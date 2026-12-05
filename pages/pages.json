@@ -1,11 +1,57 @@
 {
-  "title": "Centro Cultural Prado — Carpeta digital",
+  "title": "Estructuras — Carpeta digital CCP",
   "pages": [
-    { "file": "01-tapa.svg",         "label": "Tapa" },
-    { "file": "02-estructuras.svg",  "label": "Estructuras" },
-    { "file": "03-construccion.svg", "label": "Construcción" },
-    { "file": "04-electrica.svg",    "label": "Eléctrica" },
-    { "file": "05-luminico.svg",     "label": "Lumínico" },
-    { "file": "06-contratapa.svg",   "label": "Contratapa" }
+    {
+      "file": "01-ccp-es-00-caratula.webp",
+      "label": "00 · Caratula"
+    },
+    {
+      "file": "02-ccp-es-01-axonometria-estructural.webp",
+      "label": "01 · Axonometria estructural"
+    },
+    {
+      "file": "03-ccp-es-02-fundacion-subsuelo.webp",
+      "label": "02 · Fundacion subsuelo"
+    },
+    {
+      "file": "04-ccp-es-03-fundacion-planta-baja.webp",
+      "label": "03 · Fundacion planta baja"
+    },
+    {
+      "file": "05-ccp-es-04-sobre-planta-baja-vigas.webp",
+      "label": "04 · Sobre planta baja - vigas"
+    },
+    {
+      "file": "06-ccp-es-05-sobre-planta-baja-losas.webp",
+      "label": "05 · Sobre planta baja - losas"
+    },
+    {
+      "file": "07-ccp-es-06-sobre-nivel-1.webp",
+      "label": "06 · Sobre nivel 1"
+    },
+    {
+      "file": "08-ccp-es-07-cortes-estructurales.webp",
+      "label": "07 · Cortes estructurales"
+    },
+    {
+      "file": "09-ccp-es-08-uniones-tipo-y-montaje.webp",
+      "label": "08 · Uniones tipo y montaje"
+    },
+    {
+      "file": "10-ccp-es-09-catalogo-de-uniones.webp",
+      "label": "09 · Catalogo de uniones"
+    },
+    {
+      "file": "11-ccp-es-10-nudos-desplegados-1-3.webp",
+      "label": "10 · Nudos desplegados 1-3"
+    },
+    {
+      "file": "12-ccp-es-11-nudos-desplegados-2-3.webp",
+      "label": "11 · Nudos desplegados 2-3"
+    },
+    {
+      "file": "13-ccp-es-12-nudos-desplegados-3-3.webp",
+      "label": "12 · Nudos desplegados 3-3"
+    }
   ]
 }
