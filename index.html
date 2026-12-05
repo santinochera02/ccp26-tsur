@@ -1,91 +1,587 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Centro Cultural Prado · Carpeta digital · TFC 2026</title>
-  <meta name="description" content="Versión digital de la carpeta del Centro Cultural Prado. Taller Sur FADU · Nochera · Pérez · TFC 2026." />
-  <meta name="theme-color" content="#1d1d1b" />
-  <link rel="preconnect" href="" />
-  <link rel="stylesheet" href="assets/styles.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Centro Cultural Prado · TFC 2026 · Taller SUR</title>
+<meta name="description" content="Centro Cultural Prado. Trabajo Final de Carrera, Taller SUR, FADU – Udelar. Santiago Nochera · Florencia Pérez." />
+<meta name="theme-color" content="#1d1d1b" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#1d1d1b; --ink-2:#262624; --paper:#ffffff; --bone:#f3f2ee;
+  --blue:#0000ff; --mute:#8b8a85; --line:rgba(29,29,27,.14); --line-d:rgba(255,255,255,.14);
+  --ui:"Helvetica Neue", "Inter Tight", Helvetica, Arial, sans-serif;
+  --pad:clamp(18px, 4vw, 56px);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; overflow-x:clip}
+body{overflow-x:clip}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--ui); font-weight:300;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+img{display:block; max-width:100%}
+a{color:inherit; text-decoration:none}
+::selection{background:var(--blue); color:#fff}
+
+/* progreso de lectura */
+.readbar{position:fixed; left:0; top:0; height:2px; width:100%; transform-origin:0 50%; transform:scaleX(0);
+  background:var(--blue); z-index:60}
+
+/* ---------- cabecera ---------- */
+.top{position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  padding:16px var(--pad); color:#fff; transition:background .35s, color .35s, padding .35s, border-color .35s;
+  border-bottom:1px solid transparent}
+.top.solid{background:rgba(255,255,255,.86); color:var(--ink); padding-top:10px; padding-bottom:10px;
+  backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); border-color:var(--line)}
+.brand{display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; letter-spacing:-.01em}
+.tfc{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
+  font-size:10.5px; font-weight:600; letter-spacing:.02em; transition:background .35s}
+.top:not(.solid) .tfc{background:#fff; color:var(--ink)}
+.nav{display:flex; gap:clamp(14px,2.4vw,34px); align-items:center; font-size:13.5px; font-weight:400}
+.nav a{position:relative; opacity:.92}
+.nav a:not(.cta)::after{content:""; position:absolute; left:0; right:0; bottom:-4px; height:1px; background:currentColor;
+  transform:scaleX(0); transform-origin:right; transition:transform .35s var(--ease)}
+.nav a:not(.cta):hover::after{transform:scaleX(1); transform-origin:left}
+.cta{display:inline-flex; align-items:center; gap:10px; padding:10px 16px 10px 18px; border-radius:999px;
+  background:var(--blue); color:#fff !important; font-weight:500; letter-spacing:.06em; font-size:12.5px;
+  transition:transform .25s var(--ease), box-shadow .25s}
+.cta:hover{transform:translateY(-1px); box-shadow:0 10px 30px -10px rgba(0,0,255,.6)}
+.cta svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; transition:transform .3s var(--ease)}
+.cta:hover svg{transform:translateX(3px)}
+@media (max-width:760px){ .nav a:not(.cta){display:none} }
+
+/* ---------- portada ---------- */
+.hero{position:relative; height:100svh; min-height:560px; overflow:hidden; color:#fff; background:var(--ink)}
+.hero .bg{position:absolute; inset:-4% -2% -2% -2%; background:url(inicio/img/r01-exterior.webp) center 38%/cover no-repeat;
+  transform:scale(1.08); animation:heroIn 2.6s var(--ease) forwards; will-change:transform}
+@keyframes heroIn{to{transform:scale(1)}}
+.hero::after{content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%)}
+.grid-lines{position:absolute; inset:0; z-index:2; pointer-events:none; display:grid;
+  grid-template-columns:repeat(12,1fr); padding:0 var(--pad)}
+.grid-lines i{border-left:1px solid rgba(255,255,255,.16); transform:scaleY(0); transform-origin:top;
+  animation:lineIn 1.6s var(--ease) forwards}
+.grid-lines i:last-child{border-right:1px solid rgba(255,255,255,.16)}
+@keyframes lineIn{to{transform:scaleY(1)}}
+.hero-in{position:absolute; inset:auto 0 0 0; z-index:3; padding:0 var(--pad) clamp(22px,4vw,48px);
+  display:grid; grid-template-columns:1fr auto; align-items:end; gap:24px}
+.kicker{font-size:12px; font-weight:400; letter-spacing:.18em; text-transform:uppercase; opacity:.85; margin:0 0 18px}
+.title{margin:0; font-weight:500; letter-spacing:-.055em; line-height:.86; font-size:clamp(44px, 8.6vw, 168px); white-space:nowrap}
+.title .ln{display:block; overflow:hidden; padding-bottom:.04em}
+.title .ln span{display:block; transform:translateY(105%); animation:rise 1.2s var(--ease) forwards}
+.title .ln:nth-child(2) span{animation-delay:.12s}
+@keyframes rise{to{transform:none}}
+.hero-meta{text-align:right; font-size:13px; line-height:1.55; font-weight:300; opacity:0; animation:fade 1s .9s forwards}
+.hero-meta b{font-weight:500; font-size:clamp(28px,3.6vw,54px); letter-spacing:-.04em; display:block; line-height:1; margin-bottom:12px}
+@keyframes fade{to{opacity:1}}
+.scroll-cue{position:absolute; z-index:3; left:50%; bottom:18px; width:1px; height:46px; background:rgba(255,255,255,.25); overflow:hidden}
+.scroll-cue::after{content:""; position:absolute; left:0; top:-46px; width:1px; height:46px; background:#fff; animation:cue 2.2s 1.4s infinite var(--ease)}
+@keyframes cue{to{top:46px}}
+@media (max-width:760px){ .title{font-size:clamp(40px,12.5vw,90px)} .hero-in{grid-template-columns:1fr} .hero-meta{text-align:left} .scroll-cue{display:none}
+  .grid-lines{grid-template-columns:repeat(4,1fr)} .grid-lines i:nth-child(n+5){display:none} }
+
+/* ---------- secciones ---------- */
+section{position:relative}
+.wrap{padding:clamp(72px,11vw,160px) var(--pad)}
+.shead{display:grid; grid-template-columns:repeat(12,1fr); gap:20px; align-items:end; margin-bottom:clamp(36px,6vw,80px)}
+.folio{grid-column:span 2; font-size:13px; font-weight:500; letter-spacing:.02em; color:var(--blue)}
+.shead h2{grid-column:span 6; margin:0; font-weight:500; letter-spacing:-.045em; line-height:.92; font-size:clamp(44px,7vw,112px)}
+.shead p{grid-column:span 4; margin:0; font-size:14px; line-height:1.55; color:var(--mute); max-width:36ch; justify-self:end}
+@media (max-width:860px){ .shead{grid-template-columns:1fr; gap:14px} .folio,.shead h2,.shead p{grid-column:auto; justify-self:start} }
+
+/* revelar al bajar */
+.rv{opacity:0; transform:translateY(28px); transition:opacity 1s var(--ease), transform 1s var(--ease)}
+.rv.in{opacity:1; transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+
+/* ---------- proyecto ---------- */
+.lead{font-size:clamp(26px,3.6vw,58px); line-height:1.08; letter-spacing:-.035em; font-weight:400; margin:0 0 clamp(56px,8vw,120px);
+  max-width:22ch}
+.lead em{font-style:normal; color:var(--blue)}
+.cols{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(24px,3vw,48px); border-top:1px solid var(--ink); padding-top:22px}
+.cols h3{margin:0 0 4px; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500}
+.cols h4{margin:0 0 16px; font-size:22px; letter-spacing:-.02em; font-weight:400}
+.cols p{margin:0 0 12px; font-size:14.5px; line-height:1.62; text-align:justify; hyphens:auto; color:#3a3a37}
+@media (max-width:860px){ .cols{grid-template-columns:1fr} }
+
+.figs{display:grid; grid-template-columns:repeat(3,1fr); margin-top:clamp(64px,9vw,130px); border-top:1px solid var(--line)}
+.fig{padding:28px 24px 30px 0; border-bottom:1px solid var(--line); position:relative}
+.fig:not(:nth-child(3n)){border-right:1px solid var(--line)}
+.fig:not(:nth-child(3n+1)){padding-left:24px}
+.fig .v{font-size:clamp(46px,6.2vw,96px); font-weight:500; letter-spacing:-.055em; line-height:.9; display:flex; align-items:baseline; gap:6px}
+.fig .v small{font-size:.32em; font-weight:400; letter-spacing:-.01em}
+.fig .k{margin-top:14px; font-size:13px; color:var(--mute); line-height:1.4}
+.fig::before{content:""; position:absolute; left:0; top:-1px; height:1px; width:0; background:var(--blue); transition:width 1.4s var(--ease)}
+.fig:not(:nth-child(3n+1))::before{left:0}
+.fig.in::before{width:100%}
+@media (max-width:860px){ .figs{grid-template-columns:1fr 1fr} .fig:nth-child(n){border-right:0; padding-left:0}
+  .fig:nth-child(odd){border-right:1px solid var(--line)} .fig:nth-child(even){padding-left:18px} }
+
+/* ---------- imágenes ---------- */
+.imgs{background:var(--ink); color:#fff}
+.imgs .shead p{color:rgba(255,255,255,.55)}
+.gal{display:grid; grid-template-columns:repeat(12,1fr); gap:clamp(10px,1.4vw,20px)}
+.ph{position:relative; overflow:hidden; cursor:zoom-in; background:#111; margin:0}
+.ph img{width:100%; height:100%; object-fit:cover; transform:scale(1.12); transition:transform 1.4s var(--ease), filter .6s;
+  will-change:transform}
+.ph:hover img{filter:brightness(1.06)}
+.ph figcaption{position:absolute; left:0; right:0; bottom:0; padding:44px 16px 14px; display:flex; justify-content:space-between;
+  font-size:12px; letter-spacing:.04em; background:linear-gradient(transparent, rgba(0,0,0,.55));
+  opacity:0; transform:translateY(8px); transition:.45s var(--ease)}
+.ph:hover figcaption{opacity:1; transform:none}
+.ph figcaption b{font-weight:500}
+.g1{grid-column:1 / span 8; aspect-ratio:2304/1856}
+.g2{grid-column:9 / span 4; aspect-ratio:auto}
+.g3,.g4,.g5{grid-column:span 4; aspect-ratio:4/5}
+@media (max-width:860px){ .g1{grid-column:1/-1} .g2{grid-column:1/-1; aspect-ratio:3/4} .g3,.g4,.g5{grid-column:1/-1} }
+.quote{grid-column:1/-1; display:grid; grid-template-columns:repeat(12,1fr); gap:20px; padding:clamp(48px,7vw,110px) 0 clamp(8px,2vw,24px)}
+.quote p{grid-column:3 / span 8; margin:0; font-size:clamp(22px,2.8vw,42px); line-height:1.16; letter-spacing:-.03em; font-weight:300}
+.quote span{grid-column:3 / span 8; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5)}
+@media (max-width:860px){ .quote p,.quote span{grid-column:1/-1} }
+
+/* ---------- láminas A3 ---------- */
+.lams{background:var(--bone)}
+.wall{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(18px,2.6vw,40px)}
+.lam{cursor:zoom-in}
+.lam .fr{position:relative; background:#fff; aspect-ratio:420/297; overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.04), 0 18px 40px -26px rgba(0,0,0,.45);
+  transition:transform .6s var(--ease), box-shadow .6s var(--ease)}
+.lam:hover .fr{transform:translateY(-6px); box-shadow:0 1px 0 rgba(0,0,0,.04), 0 34px 60px -30px rgba(0,0,0,.5)}
+.lam .fr img{width:100%; height:100%; object-fit:cover}
+.lam .fr::after{content:""; position:absolute; inset:0; border:1px dashed var(--blue); border-radius:10px; margin:10px;
+  opacity:0; transition:opacity .4s}
+.lam:hover .fr::after{opacity:.55}
+.lam .cap{display:flex; justify-content:space-between; gap:12px; margin-top:14px; font-size:13px}
+.lam .cap b{font-weight:500}
+.lam .cap span{color:var(--mute)}
+.pin{position:absolute; top:-7px; left:50%; width:7px; height:7px; border-radius:50%; background:var(--ink); transform:translateX(-50%); z-index:2}
+@media (max-width:860px){ .wall{grid-template-columns:1fr} }
+
+/* ---------- programa ---------- */
+.prog{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,3vw,56px)}
+.prog h3{margin:0 0 18px; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500;
+  padding-bottom:12px; border-bottom:1px solid var(--ink); display:flex; justify-content:space-between}
+.prog h3 span{color:var(--mute); font-weight:400; letter-spacing:.04em}
+.prog ul{list-style:none; margin:0; padding:0}
+.prog li{display:flex; align-items:baseline; gap:10px; padding:9px 0; font-size:15px; border-bottom:1px solid var(--line)}
+.prog li .n{font-size:11px; color:var(--blue); font-weight:500; width:20px; flex:none}
+.prog li .d{flex:1; overflow:hidden; white-space:nowrap}
+.prog li .d::after{content:" ............................................................................................"; color:#c9c8c2; letter-spacing:.15em}
+.prog li .a{font-weight:500; white-space:nowrap}
+.prog li .a small{font-weight:300; color:var(--mute); margin-left:6px}
+@media (max-width:860px){ .prog{grid-template-columns:1fr} }
+
+/* ---------- carpeta ---------- */
+.folder{background:var(--ink); color:#fff; overflow:hidden}
+.folder .wrap{display:grid; grid-template-columns:5fr 7fr; gap:clamp(32px,5vw,80px); align-items:center; min-height:100svh}
+.folder h2{margin:0; font-weight:500; letter-spacing:-.06em; line-height:.84; font-size:clamp(64px,11vw,190px)}
+.folder .folio{display:block; margin-bottom:22px}
+.folder p{font-size:15px; line-height:1.6; color:rgba(255,255,255,.7); max-width:42ch; margin:26px 0 30px}
+.big-cta{display:inline-flex; align-items:center; gap:18px; padding:20px 26px 20px 30px; border-radius:999px; background:var(--blue);
+  color:#fff; font-weight:500; font-size:15px; letter-spacing:.14em; transition:transform .3s var(--ease), box-shadow .3s}
+.big-cta:hover{transform:translateY(-2px); box-shadow:0 18px 50px -14px rgba(0,0,255,.8)}
+.big-cta svg{width:22px; height:22px; fill:none; stroke:#fff; stroke-width:1.5; transition:transform .35s var(--ease)}
+.big-cta:hover svg{transform:translateX(5px)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:34px}
+.chips a{font-size:12px; padding:8px 13px; border:1px solid var(--line-d); border-radius:999px; color:rgba(255,255,255,.78);
+  transition:border-color .25s, color .25s, background .25s}
+.chips a:hover{border-color:#fff; color:#fff; background:rgba(255,255,255,.06)}
+.chips a b{font-weight:500; color:var(--blue); margin-right:6px; filter:brightness(1.8)}
+
+/* revista animada */
+.stagebook{perspective:2400px; display:grid; place-items:center}
+.mag{position:relative; width:100%; aspect-ratio:594/420; transform:rotateX(14deg) rotateZ(-4deg) rotateY(-6deg);
+  transform-style:preserve-3d; transition:transform 1.2s var(--ease)}
+.stagebook:hover .mag{transform:rotateX(6deg) rotateZ(-1.5deg) rotateY(-2deg)}
+.mag .pg{position:absolute; top:0; width:50%; height:100%; background:#fff center/200% 100% no-repeat;
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.mag .l{left:0; background-position:0 0} .mag .r{left:50%; background-position:100% 0}
+.mag .lf{position:absolute; top:0; left:50%; width:50%; height:100%; transform-origin:0 50%; transform-style:preserve-3d}
+.mag .lf div{position:absolute; inset:0; background:#fff 0 0/200% 100% no-repeat; backface-visibility:hidden}
+.mag .lf .b{transform:rotateY(180deg)}
+.mag .lf.go{animation:turn 1.5s cubic-bezier(.45,.05,.25,1) forwards}
+@keyframes turn{to{transform:rotateY(-180deg)}}
+.mag .lf div::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.25), transparent 60%); opacity:0}
+.mag .lf.go div::after{animation:sh 1.5s ease forwards}
+@keyframes sh{50%{opacity:1}100%{opacity:0}}
+.mag .spine{position:absolute; top:0; bottom:0; left:50%; width:8%; transform:translateX(-50%); pointer-events:none;
+  background:linear-gradient(90deg, transparent, rgba(0,0,0,.14) 48%, rgba(0,0,0,.14) 52%, transparent); z-index:3}
+@media (max-width:960px){ .folder .wrap{grid-template-columns:1fr} }
+
+/* ---------- pie ---------- */
+.foot{background:var(--ink); color:#fff; border-top:1px solid var(--line-d)}
+.foot .wrap{padding-top:64px; padding-bottom:36px}
+.credits{display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:13px; line-height:1.7; color:rgba(255,255,255,.72)}
+.credits h4{margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:500; color:#fff}
+.wordmark{margin:clamp(48px,8vw,110px) 0 0; font-weight:500; letter-spacing:-.07em; line-height:.78; font-size:clamp(70px,20.5vw,360px);
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.35); white-space:nowrap}
+.legal{display:flex; justify-content:space-between; margin-top:28px; font-size:12px; color:rgba(255,255,255,.45)}
+@media (max-width:860px){ .credits{grid-template-columns:1fr 1fr} }
+
+/* ---------- visor (lightbox) ---------- */
+.lb{position:fixed; inset:0; z-index:80; background:rgba(20,20,19,.94); display:grid; grid-template-rows:auto 1fr auto;
+  opacity:0; pointer-events:none; transition:opacity .35s}
+.lb.on{opacity:1; pointer-events:auto}
+.lb-top,.lb-bot{display:flex; justify-content:space-between; align-items:center; padding:14px var(--pad); color:#fff; font-size:13px}
+.lb-top b{font-weight:500}
+.lb-x,.lb-nav button{appearance:none; background:transparent; border:1px solid var(--line-d); color:#fff; width:42px; height:42px;
+  border-radius:50%; display:grid; place-items:center; cursor:pointer}
+.lb-x svg,.lb-nav svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round}
+.lb-nav{display:flex; gap:10px}
+.lb-view{position:relative; overflow:hidden; display:grid; place-items:center; padding:0 var(--pad); cursor:zoom-in}
+.lb-view.z{overflow:auto; place-items:start; cursor:zoom-out; padding:0}
+.lb-view img{max-width:100%; max-height:100%; object-fit:contain; transition:opacity .3s; user-select:none}
+.lb-view.z img{max-width:none; max-height:none; width:auto}
+.lb-hint{color:rgba(255,255,255,.5); font-size:12px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+  .rv{opacity:1; transform:none} .title .ln span{transform:none} .grid-lines i{transform:none} .hero-meta{opacity:1}
+}
+</style>
 </head>
 <body>
-  <main id="viewer" class="viewer" aria-label="Carpeta digital Centro Cultural Prado">
+<div class="readbar" id="readbar"></div>
 
-    <!-- Revista: la A2 abierta (dos A3); la hoja derecha se dobla sobre el lomo -->
-    <div class="stage" id="stage">
-      <div class="zoom" id="zoom">
-        <div class="book" id="book">
-          <div class="pg pg-l" id="pgL"><i class="sh"></i></div>
-          <div class="pg pg-r" id="pgR"><i class="sh"></i></div>
-          <div class="leaf" id="leaf"></div>
-          <div class="spine" aria-hidden="true"></div>
-        </div>
-      </div>
-      <div class="spinner" id="spinner" aria-hidden="true"></div>
+<header class="top" id="top">
+  <a class="brand" href="#inicio"><span class="tfc">TFC</span><span>Centro Cultural Prado</span></a>
+  <nav class="nav">
+    <a href="#proyecto">Proyecto</a>
+    <a href="#imagenes">Imágenes</a>
+    <a href="#laminas">Láminas</a>
+    <a href="#programa">Programa</a>
+    <a class="cta" href="carpeta.html">CARPETA
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</header>
 
-      <!-- Zonas de toque invisibles para pasar página -->
-      <button class="tap-zone tap-prev" id="tapPrev" aria-label="Página anterior" tabindex="-1"></button>
-      <button class="tap-zone tap-next" id="tapNext" aria-label="Página siguiente" tabindex="-1"></button>
+<!-- ======================= PORTADA ======================= -->
+<section class="hero" id="inicio">
+  <div class="bg" id="heroBg"></div>
+  <div class="grid-lines" aria-hidden="true">
+    <i style="animation-delay:.05s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.2s"></i>
+    <i style="animation-delay:.25s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.4s"></i>
+    <i style="animation-delay:.45s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.55s"></i><i style="animation-delay:.6s"></i>
+  </div>
+  <div class="hero-in">
+    <div>
+      <p class="kicker">Trabajo Final de Carrera · Taller SUR · 2026</p>
+      <h1 class="title"><span class="ln"><span>Centro Cultural</span></span><span class="ln"><span>Prado</span></span></h1>
+    </div>
+    <div class="hero-meta">
+      <b>CCP—26</b>
+      Santiago Nochera · Florencia Pérez<br/>
+      FADU · Universidad de la República
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</section>
+
+<!-- ======================= PROYECTO ======================= -->
+<section id="proyecto">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.01</span>
+      <h2 class="rv d1">Proyecto</h2>
+      <p class="rv d2">Una pieza en el paisaje, junto al arroyo Miguelete y el Parque del Prado.</p>
     </div>
 
-    <!-- Barra de progreso -->
-    <div class="progress" id="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    <p class="lead rv">La intervención se materializa como <em>una pieza única</em>, capaz de reunir bajo una misma estructura las distintas actividades que conforman el programa.</p>
 
-    <!-- Controles -->
-    <nav class="controls" aria-label="Navegación">
-      <button class="btn btn-sm" id="btnFirst" aria-label="Ir al inicio">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6l-6 6 6 6M7 6v12"/></svg>
-      </button>
-      <button class="btn" id="btnPrev" aria-label="Página anterior">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-
-      <button class="meta" id="btnMeta" aria-label="Ver secciones" aria-haspopup="dialog">
-        <span class="counter"><b id="counter">00</b><span class="sep">/</span><span id="total">00</span></span>
-        <span class="label" id="label">—</span>
-      </button>
-
-      <button class="btn" id="btnNext" aria-label="Página siguiente">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-      <button class="btn btn-sm" id="btnLast" aria-label="Ir al final">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l6 6-6 6M17 6v12"/></svg>
-      </button>
-
-      <span class="ctl-sep" aria-hidden="true"></span>
-
-      <button class="btn btn-sm" id="btnSections" aria-label="Secciones" aria-haspopup="dialog" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17" r=".6"/></svg>
-      </button>
-      <button class="btn btn-sm btn-zoom" id="btnZoom" aria-label="Acercar / alejar" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11h6M11 8v6" class="plus"/></svg>
-      </button>
-    </nav>
-
-    <!-- Secciones: salto directo -->
-    <div class="sections" id="sections" role="dialog" aria-modal="true" aria-labelledby="secTitle" hidden>
-      <div class="sec-panel">
-        <header class="sec-head">
-          <span id="secTitle">Secciones</span>
-          <button class="sec-close" id="secClose" aria-label="Cerrar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </header>
-        <ol class="sec-list" id="secList"></ol>
-      </div>
+    <div class="cols">
+      <article class="rv">
+        <h3>Sitio</h3>
+        <h4>Un punto de encuentro</h4>
+        <p>La implantación comienza a definirse en un punto donde distintas condiciones del territorio convergen. La proximidad del Parque del Prado, el recorrido del arroyo Miguelete y la presencia de diversas instituciones y espacios públicos sitúan al ámbito de intervención dentro de una red de relaciones que trasciende los límites del propio predio.</p>
+        <p>Antes que entender el proyecto como un objeto autónomo, la implantación reconoce las relaciones existentes y busca establecerse a partir de ellas.</p>
+      </article>
+      <article class="rv d1">
+        <h3>Proyecto</h3>
+        <h4>Una pieza en el paisaje</h4>
+        <p>Su configuración horizontal establece una presencia reconocible dentro del entorno, definiendo un nuevo punto de encuentro entre la ciudad y el paisaje. Una gran cubierta organiza el conjunto y construye un ámbito común, bajo el cual las distintas actividades pueden desarrollarse manteniendo su autonomía y, al mismo tiempo, formando parte de un sistema compartido.</p>
+      </article>
+      <article class="rv d2">
+        <h3>Programa</h3>
+        <h4>Una plataforma cultural</h4>
+        <p>El proyecto se concibe como una plataforma capaz de reunir distintas formas de actividad cultural dentro de una estructura común. Bajo la gran cubierta, la retícula estructural organiza el espacio y permite que las distintas actividades encuentren grados diversos de definición, desde ámbitos específicos hasta espacios capaces de admitir configuraciones variables.</p>
+      </article>
     </div>
 
-    <!-- Pista de uso (se oculta tras la primera interacción) -->
-    <div class="hint" id="hint">Agarrá la página y pasala · doble toque para acercar</div>
-  </main>
+    <div class="figs">
+      <div class="fig rv"><div class="v"><span data-count="8" data-dec="2">8,00</span><small>m</small></div><div class="k">Módulo estructural entre pilares</div></div>
+      <div class="fig rv d1"><div class="v"><span data-count="248">248</span><small>m²</small></div><div class="k">Sala polivalente · doble altura</div></div>
+      <div class="fig rv d2"><div class="v"><span data-count="8.3" data-dec="2">8,30</span><small>m</small></div><div class="k">Altura de la sala polivalente</div></div>
+      <div class="fig rv"><div class="v"><span data-count="4">4</span><small>talleres</small></div><div class="k">De 47,8 m² cada uno · 7,8 × 6,1 m</div></div>
+      <div class="fig rv d1"><div class="v"><span data-count="123">123</span><small>m²</small></div><div class="k">Sala de conferencias</div></div>
+      <div class="fig rv d2"><div class="v"><span data-count="750">750</span><small>m²</small></div><div class="k">Azotea</div></div>
+    </div>
+  </div>
+</section>
 
-  <noscript>
-    <p style="color:#fff;text-align:center;padding:2rem;font-family:sans-serif">
-      Esta carpeta digital necesita JavaScript para funcionar.
-    </p>
-  </noscript>
+<!-- ======================= IMÁGENES ======================= -->
+<section class="imgs" id="imagenes">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.02</span>
+      <h2 class="rv d1">Imágenes</h2>
+      <p class="rv d2">Bajo la gran cubierta, la retícula estructural organiza el espacio y lo abre al parque.</p>
+    </div>
+    <div class="gal" id="gal">
+      <figure class="ph g1 rv" data-i="0"><img src="inicio/img/r02-sala.webp" alt="Interior · sala" loading="lazy" /><figcaption><b>01</b><span>Interior · sala</span></figcaption></figure>
+      <figure class="ph g2 rv d1" data-i="1"><img src="inicio/img/r06-fachada.webp" alt="Fachada" loading="lazy" /><figcaption><b>02</b><span>Fachada</span></figcaption></figure>
+      <div class="quote"><p class="rv">“Una gran cubierta organiza el conjunto y construye un ámbito común.”</p><span class="rv d1">Memoria · El proyecto</span></div>
+      <figure class="ph g3 rv" data-i="2"><img src="inicio/img/r03-doble-altura.webp" alt="Interior · doble altura" loading="lazy" /><figcaption><b>03</b><span>Doble altura</span></figcaption></figure>
+      <figure class="ph g4 rv d1" data-i="3"><img src="inicio/img/r05-taller.webp" alt="Interior · taller" loading="lazy" /><figcaption><b>04</b><span>Interior · taller</span></figcaption></figure>
+      <figure class="ph g5 rv d2" data-i="4"><img src="inicio/img/r04-parque.webp" alt="Vista desde el parque" loading="lazy" /><figcaption><b>05</b><span>Desde el parque</span></figcaption></figure>
+    </div>
+  </div>
+</section>
 
-  <script src="assets/viewer.js" defer></script>
+<!-- ======================= LÁMINAS ======================= -->
+<section class="lams" id="laminas">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.03</span>
+      <h2 class="rv d1">Láminas</h2>
+      <p class="rv d2">Las seis láminas A3 presentadas en la entrega final. Tocá una para verla grande y acercarte.</p>
+    </div>
+    <div class="wall" id="wall"></div>
+  </div>
+</section>
+
+<!-- ======================= PROGRAMA ======================= -->
+<section id="programa">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.04</span>
+      <h2 class="rv d1">Programa</h2>
+      <p class="rv d2">Locales y superficies, tal como figuran en las plantas de la carpeta.</p>
+    </div>
+    <div class="prog">
+      <div class="rv">
+        <h3>Planta baja <span>PB</span></h3>
+        <ul>
+          <li><span class="n">01</span><span class="d">Sala de conferencias</span><span class="a">123 m²</span></li>
+          <li><span class="n">09</span><span class="d">Sala polivalente</span><span class="a">248 m²<small>h 8,30</small></span></li>
+          <li><span class="n">12</span><span class="d">Talleres 01–04</span><span class="a">4 × 47,8 m²</span></li>
+          <li><span class="n">16</span><span class="d">Espacio de estar / cowork</span><span class="a">70 m²</span></li>
+          <li><span class="n">15</span><span class="d">Cafetería</span><span class="a">12 m²</span></li>
+          <li><span class="n">05</span><span class="d">Depósito 01</span><span class="a">12,5 m²</span></li>
+          <li><span class="n">02</span><span class="d">SS.HH.</span><span class="a">10,75 m²</span></li>
+          <li><span class="n">04</span><span class="d">Sala de lactancia</span><span class="a">5,71 m²</span></li>
+        </ul>
+      </div>
+      <div class="rv d1">
+        <h3>Nivel superior <span>N1</span></h3>
+        <ul>
+          <li><span class="n">17</span><span class="d">Sala técnica abierta</span><span class="a">123 m²</span></li>
+          <li><span class="n">18</span><span class="d">Azotea</span><span class="a">750 m²</span></li>
+        </ul>
+      </div>
+      <div class="rv d2">
+        <h3>Subsuelo <span>SS</span></h3>
+        <ul>
+          <li><span class="n">19</span><span class="d">Hall de servicio</span><span class="a">96 m²</span></li>
+          <li><span class="n">22</span><span class="d">Depósito SS. 01</span><span class="a">55 m²</span></li>
+          <li><span class="n">25</span><span class="d">Depósito SS. 02</span><span class="a">46 m²</span></li>
+          <li><span class="n">21</span><span class="d">Sala de tanques</span><span class="a">29 m²</span></li>
+          <li><span class="n">23</span><span class="d">Despensa</span><span class="a">28 m²</span></li>
+          <li><span class="n">24</span><span class="d">Sala de tableros</span><span class="a">28 m²</span></li>
+          <li><span class="n">20</span><span class="d">Sala domótica</span><span class="a">16 m²</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CARPETA ======================= -->
+<section class="folder" id="carpeta">
+  <div class="wrap">
+    <div>
+      <span class="folio rv">.05</span>
+      <h2 class="rv d1">Carpeta</h2>
+      <p class="rv d2">La entrega completa, página por página, como una revista: 168 páginas en doce secciones, de las aproximaciones al proyecto ejecutivo y sus instalaciones.</p>
+      <a class="big-cta rv d3" href="carpeta.html">ABRIR LA CARPETA
+        <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+      <div class="chips rv d4" id="chips"></div>
+    </div>
+    <a class="stagebook rv d2" href="carpeta.html" aria-label="Abrir la carpeta">
+      <div class="mag" id="mag">
+        <div class="pg l" id="magL"></div>
+        <div class="pg r" id="magR"></div>
+        <div class="lf" id="magLf"><div class="f" id="magF"></div><div class="b" id="magB"></div></div>
+        <div class="spine"></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="credits">
+      <div><h4>Autores</h4>Santiago Nochera<br/>Florencia Pérez</div>
+      <div><h4>Equipo docente</h4>Pablo Frontini<br/>Rodolfo Martínez<br/>Lucía Ifrán<br/>Juan Viñar<br/>Gustavo Fuentes<br/>Leonardo Papa</div>
+      <div><h4>Asesores</h4>Arq. Germán Gil<br/>Arq. T.I.S. Christian Taurisano<br/>Arq. Darío Vega<br/>Ing. José Tokman<br/>Arq. Macarena Risso<br/>Arq. Patricia Hidalgo<br/>Ing. Santiago García</div>
+      <div><h4>Taller SUR</h4>Trabajo Final de Carrera<br/>Facultad de Arquitectura, Diseño y Urbanismo<br/>Universidad de la República<br/>Montevideo · 2026</div>
+    </div>
+    <div class="wordmark" aria-hidden="true">CCP—26</div>
+    <div class="legal"><span>Centro Cultural Prado</span><a href="#inicio">Volver arriba ↑</a></div>
+  </div>
+</footer>
+
+<!-- visor de imágenes / láminas -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Visor">
+  <div class="lb-top"><span><b id="lbN">01</b> <span id="lbT"></span></span>
+    <button class="lb-x" id="lbX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lb-view" id="lbV"><img id="lbI" alt="" /></div>
+  <div class="lb-bot"><span class="lb-hint">Clic para acercar · ← → para pasar · Esc para cerrar</span>
+    <div class="lb-nav"><button id="lbP" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="lbNx" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+  /* ---------- datos ---------- */
+  const RENDERS = [
+    ['inicio/img/r02-sala.webp','Interior · sala'], ['inicio/img/r06-fachada.webp','Fachada'],
+    ['inicio/img/r03-doble-altura.webp','Doble altura'], ['inicio/img/r05-taller.webp','Interior · taller'],
+    ['inicio/img/r04-parque.webp','Desde el parque'], ['inicio/img/r01-exterior.webp','Vista exterior'],
+  ];
+  const A3 = [
+    ['Sitio, programa y proyecto','Lámina 01'],
+    ['Axonometría e inserción urbana','Lámina 02'],
+    ['Planta baja y fachada este','Lámina 03'],
+    ['Secciones y fachada noroeste','Lámina 04'],
+    ['Uniones estructurales · D01','Lámina 05'],
+    ['Coordinación de instalaciones','Lámina 06'],
+  ];
+  // secciones de la carpeta: página de inicio (para saltar directo)
+  const SECCIONES = [['Aproximaciones',5],['Proyecto',18],['Construcción',32],['Estructura',87],['Eléctrica',100],
+    ['Lumínico',125],['Térmico',138],['Sanitaria',147],['Natural',158],['Cierre',165]];
+
+  /* ---------- láminas ---------- */
+  const wall = $('#wall');
+  A3.forEach(([t, k], n) => {
+    const nn = String(n+1).padStart(2,'0');
+    wall.insertAdjacentHTML('beforeend',
+      `<figure class="lam rv d${n%3}" data-n="${n}" style="margin:0">
+         <div class="fr"><span class="pin"></span><img src="inicio/a3/a3-${nn}-th.webp" alt="${t}" loading="lazy" /></div>
+         <figcaption class="cap"><b>${nn}</b><span style="flex:1">${t}</span><span>A3</span></figcaption>
+       </figure>`);
+  });
+
+  /* ---------- chips de secciones ---------- */
+  const chips = $('#chips');
+  SECCIONES.forEach(([t, p], n) => chips.insertAdjacentHTML('beforeend',
+    `<a href="carpeta.html?ir=${p}"><b>${String(n+1).padStart(2,'0')}</b>${t}</a>`));
+
+  /* ---------- cabecera + barra de lectura ---------- */
+  const top = $('#top'), bar = $('#readbar'), heroBg = $('#heroBg');
+  function onScroll(){
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    top.classList.toggle('solid', y > innerHeight - 80);
+    bar.style.transform = `scaleX(${h > 0 ? y/h : 0})`;
+    if(y < innerHeight) heroBg.style.translate = `0 ${y*0.28}px`;
+    parallax();
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+
+  /* ---------- parallax dentro de cada imagen ---------- */
+  const phs = $$('.ph img');
+  function parallax(){
+    phs.forEach(im => {
+      const r = im.parentElement.getBoundingClientRect();
+      if(r.bottom < 0 || r.top > innerHeight) return;
+      const t = (r.top + r.height/2 - innerHeight/2) / innerHeight;   // -1 … 1
+      im.style.transform = `scale(1.12) translateY(${(-t*5).toFixed(2)}%)`;
+    });
+  }
+
+  /* ---------- aparición al bajar + contadores ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    e.target.classList.add('in');
+    $$('[data-count]', e.target).forEach(count);
+    io.unobserve(e.target);
+  }), {threshold:.14, rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(el => io.observe(el));
+
+  function count(el){
+    const to = parseFloat(el.dataset.count), dec = el.dataset.dec ? 2 : 0, t0 = performance.now(), dur = 1400;
+    const fmt = v => v.toFixed(dec).replace('.', ',');
+    (function tick(now){
+      const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1-k, 4);
+      el.textContent = fmt(to*e);
+      if(k < 1) requestAnimationFrame(tick); else el.textContent = fmt(to);
+    })(t0);
+  }
+
+  /* ---------- revista animada (pasa hojas sola) ---------- */
+  const SPREADS = [41, 87, 100, 113, 141, 158].map(n => `pages/lo/${String(n).padStart(3,'0')}.webp`);
+  SPREADS.forEach(u => { const im = new Image(); im.src = u; });
+  // en reposo se ve la lámina A; al pasar, la hoja (der. de A / izq. de B) gira y debajo aparece la der. de B
+  let s = 0;
+  const bg = (el, u, side) => { el.style.backgroundImage = `url("${u}")`; el.style.backgroundPosition = side==='l' ? '0 0' : '100% 0'; };
+  const at = (n) => SPREADS[n % SPREADS.length];
+  const lf = $('#magLf');
+  function rest(){
+    lf.classList.remove('go'); void lf.offsetWidth;
+    bg($('#magL'), at(s), 'l'); bg($('#magR'), at(s), 'r');
+    bg($('#magF'), at(s), 'r'); bg($('#magB'), at(s+1), 'l');
+  }
+  function turnMag(){
+    bg($('#magR'), at(s+1), 'r');
+    lf.classList.add('go');
+    setTimeout(() => { s++; rest(); }, 1560);
+  }
+  rest();
+  const magIO = new IntersectionObserver(es => es.forEach(e => {
+    clearInterval(magIO.t);
+    if(e.isIntersecting) magIO.t = setInterval(turnMag, 3400);
+  }), {threshold:.3});
+  magIO.observe($('#mag'));
+
+  /* ---------- visor ---------- */
+  const lb = $('#lb'), lbI = $('#lbI'), lbV = $('#lbV');
+  let set = [], k = 0;
+  function open(list, n){ set = list; k = n; show(); lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
+  function close(){ lb.classList.remove('on'); lbV.classList.remove('z'); document.body.style.overflow = ''; }
+  function show(){
+    const [src, t] = set[k];
+    lbV.classList.remove('z');
+    lbI.style.opacity = 0;
+    const im = new Image(); im.onload = () => { lbI.src = src; lbI.style.opacity = 1; }; im.src = src;
+    $('#lbN').textContent = String(k+1).padStart(2,'0') + ' / ' + String(set.length).padStart(2,'0');
+    $('#lbT').textContent = ' · ' + t;
+  }
+  const step = d => { k = (k + d + set.length) % set.length; show(); };
+  lbV.addEventListener('click', e => {
+    if(lbV.classList.contains('z')){ lbV.classList.remove('z'); return; }
+    const r = lbI.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    lbV.classList.add('z');
+    requestAnimationFrame(() => {
+      lbV.scrollLeft = fx * lbI.naturalWidth  - lbV.clientWidth/2;
+      lbV.scrollTop  = fy * lbI.naturalHeight - lbV.clientHeight/2;
+    });
+  });
+  $('#lbX').onclick = close; $('#lbP').onclick = () => step(-1); $('#lbNx').onclick = () => step(1);
+  addEventListener('keydown', e => {
+    if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape') close(); else if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+  });
+  $$('.ph').forEach(f => f.addEventListener('click', () => open(RENDERS, +f.dataset.i)));
+  const A3SET = A3.map(([t], n) => [`inicio/a3/a3-${String(n+1).padStart(2,'0')}.webp`, t]);
+  $$('.lam').forEach(f => f.addEventListener('click', () => open(A3SET, +f.dataset.n)));
+
+  onScroll();
+})();
+</script>
 </body>
 </html>

@@ -29,22 +29,22 @@ git push origin main      # Vercel redeploya en ~30 s; la URL y el QR NO cambian
 ```
 Commits terminan con: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 
-## Estructura
+## Estructura (desde 05/12: inicio + carpeta)
 ```
 carpeta-digital/
-├─ index.html            # cáscara del visor
-├─ assets/
-│  ├─ styles.css         # estilo (fondo tinta #1d1d1b, azul RGB de acento)
-│  └─ viewer.js          # motor: navegación, swipe, zoom, teclado, transición
-├─ pages/
-│  ├─ pages.json         # ORDEN y nombres de las páginas  ← se edita acá
-│  └─ *.webp             # una imagen por página
-├─ tools/
-│  ├─ pdf_to_pages.py    # convierte los PDF de las láminas a WebP + arma pages.json
-│  └─ make_qr.py         # genera el QR (SVG + PNG) a la URL
-├─ qr/                   # QR definitivo (ccp26-tsur.svg / .png) → ya apunta a la URL buena
+├─ index.html            # PÁGINA DE INICIO (portada, proyecto, imágenes, A3, programa, botón CARPETA)
+├─ carpeta.html          # visor revista (se sirve en /carpeta); acepta ?ir=N para abrir en la página N
+├─ inicio/
+│  ├─ img/               # renders (de D:\ARQUITECTURA6\TFCdo SEM\IMAGENES\FINALES)
+│  └─ a3/                # las 6 A3 presentadas (de 00_ENTREGA FINAL\A3\CCP_A3_Nochera Perez DIGITAL.pdf)
+├─ assets/               # styles.css + viewer.js del visor
+├─ pages/                # pages.json + lo/ y hi/ (las 168 páginas)
+├─ tools/                # book_to_pages.py (PDF entrega → páginas), pdf_to_pages.py (viejo), make_qr.py
+├─ qr/                   # QR → ccp26-tsur.vercel.app (ahora abre el INICIO)
 └─ vercel.json
 ```
+**Volver a la carpeta sola en la raíz:** revertir el commit "Pagina de inicio..." (o renombrar
+`carpeta.html` → `index.html` y sacar el inicio).
 
 ## Cómo cargar láminas (conversor)
 **Flujo actual (desde 05/12): el PDF único de la entrega.**

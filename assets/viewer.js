@@ -57,8 +57,11 @@
     DIG = Math.max(2, String(pages.length).length);
     totalEl.textContent = String(pages.length);
     // siempre arranca desde la tapa (y limpia restos de enlaces viejos #pN)
-    i = 0;
-    if(location.hash) history.replaceState(null, '', location.pathname + location.search);
+    // ?ir=N (desde la página de inicio) abre en esa página; la URL se limpia,
+    // así al refrescar vuelve a la tapa
+    const ir = parseInt(new URLSearchParams(location.search).get('ir'), 10);
+    i = ir ? clamp(ir - 1, 0, pages.length - 1) : 0;
+    if(location.hash || location.search) history.replaceState(null, '', location.pathname);
     buildSections();
 
     layout();

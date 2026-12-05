@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Centro Cultural Prado · Carpeta digital · TFC 2026</title>
+  <meta name="description" content="Versión digital de la carpeta del Centro Cultural Prado. Taller Sur FADU · Nochera · Pérez · TFC 2026." />
+  <meta name="theme-color" content="#1d1d1b" />
+  <link rel="preconnect" href="" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main id="viewer" class="viewer" aria-label="Carpeta digital Centro Cultural Prado">
+
+    <!-- Revista: la A2 abierta (dos A3); la hoja derecha se dobla sobre el lomo -->
+    <div class="stage" id="stage">
+      <div class="zoom" id="zoom">
+        <div class="book" id="book">
+          <div class="pg pg-l" id="pgL"><i class="sh"></i></div>
+          <div class="pg pg-r" id="pgR"><i class="sh"></i></div>
+          <div class="leaf" id="leaf"></div>
+          <div class="spine" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="spinner" id="spinner" aria-hidden="true"></div>
+
+      <!-- Zonas de toque invisibles para pasar página -->
+      <button class="tap-zone tap-prev" id="tapPrev" aria-label="Página anterior" tabindex="-1"></button>
+      <button class="tap-zone tap-next" id="tapNext" aria-label="Página siguiente" tabindex="-1"></button>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div class="progress" id="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+    <!-- Controles -->
+    <nav class="controls" aria-label="Navegación">
+      <a class="btn btn-sm" id="btnHome" href="./" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg>
+      </a>
+      <span class="ctl-sep" aria-hidden="true"></span>
+      <button class="btn btn-sm" id="btnFirst" aria-label="Ir al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6l-6 6 6 6M7 6v12"/></svg>
+      </button>
+      <button class="btn" id="btnPrev" aria-label="Página anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+
+      <button class="meta" id="btnMeta" aria-label="Ver secciones" aria-haspopup="dialog">
+        <span class="counter"><b id="counter">00</b><span class="sep">/</span><span id="total">00</span></span>
+        <span class="label" id="label">—</span>
+      </button>
+
+      <button class="btn" id="btnNext" aria-label="Página siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn btn-sm" id="btnLast" aria-label="Ir al final">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l6 6-6 6M17 6v12"/></svg>
+      </button>
+
+      <span class="ctl-sep" aria-hidden="true"></span>
+
+      <button class="btn btn-sm" id="btnSections" aria-label="Secciones" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="17" r=".6"/></svg>
+      </button>
+      <button class="btn btn-sm btn-zoom" id="btnZoom" aria-label="Acercar / alejar" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11h6M11 8v6" class="plus"/></svg>
+      </button>
+    </nav>
+
+    <!-- Secciones: salto directo -->
+    <div class="sections" id="sections" role="dialog" aria-modal="true" aria-labelledby="secTitle" hidden>
+      <div class="sec-panel">
+        <header class="sec-head">
+          <span id="secTitle">Secciones</span>
+          <button class="sec-close" id="secClose" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <ol class="sec-list" id="secList"></ol>
+      </div>
+    </div>
+
+    <!-- Pista de uso (se oculta tras la primera interacción) -->
+    <div class="hint" id="hint">Agarrá la página y pasala · doble toque para acercar</div>
+  </main>
+
+  <noscript>
+    <p style="color:#fff;text-align:center;padding:2rem;font-family:sans-serif">
+      Esta carpeta digital necesita JavaScript para funcionar.
+    </p>
+  </noscript>
+
+  <script src="assets/viewer.js" defer></script>
+</body>
+</html>
