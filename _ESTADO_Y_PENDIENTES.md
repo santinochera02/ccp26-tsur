@@ -35,7 +35,7 @@ carpeta-digital/
 ├─ index.html            # PÁGINA DE INICIO (portada, proyecto, imágenes, A3, programa, botón CARPETA)
 ├─ carpeta.html          # visor revista (se sirve en /carpeta); acepta ?ir=N para abrir en la página N
 ├─ inicio/
-│  ├─ img/               # renders (de D:\ARQUITECTURA6\TFCdo SEM\IMAGENES\FINALES)
+│  ├─ img/               # renders (de D:\ARQUITECTURA\2026\TFC\2do SEM\IMAGENES\FINALES)
 │  └─ a3/                # las 6 A3 presentadas (de 00_ENTREGA FINAL\A3\CCP_A3_Nochera Perez DIGITAL.pdf)
 ├─ assets/               # styles.css + viewer.js del visor
 ├─ pages/                # pages.json + lo/ y hi/ (las 168 páginas)
