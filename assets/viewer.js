@@ -57,6 +57,7 @@
     const p = pages[i];
     spinner.classList.add('show');
     img.classList.remove('ready');
+    $('gutter').classList.remove('show');
 
     const next = new Image();
     next.onload = () => {
@@ -65,6 +66,7 @@
       requestAnimationFrame(() => {
         img.classList.add('ready');
         spinner.classList.remove('show');
+        updateGutter();
       });
     };
     next.onerror = () => {
@@ -254,6 +256,15 @@
   }
 
   /* ---------- helpers ---------- */
+  // dimensiona el pliegue central para que coincida con la lámina
+  function updateGutter(){
+    const g = $('gutter');
+    if(!img.clientWidth || !img.clientHeight){ return; }
+    g.style.width  = Math.round(img.clientWidth * 0.09) + 'px';
+    g.style.height = img.clientHeight + 'px';
+    g.classList.add('show');
+  }
+
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
   function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
   function mark(){ touched = true; hint.classList.remove('show'); }
@@ -278,7 +289,7 @@
     window.addEventListener('keydown', onKey);
     // el zoom por doble toque/clic lo maneja handleTap (pointer events),
     // así funciona igual en touch y con mouse sin doble disparo.
-    window.addEventListener('resize', ()=>{ if(Z.scale>1.01){ clampPan(); applyZoom(true);} });
+    window.addEventListener('resize', ()=>{ updateGutter(); if(Z.scale>1.01){ clampPan(); applyZoom(true);} });
     window.addEventListener('hashchange', ()=>{
       const n = parseInt((location.hash.match(/\d+/)||[])[0],10);
       if(n && (n-1)!==i) show(n-1);
