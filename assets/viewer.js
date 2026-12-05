@@ -49,42 +49,58 @@
     maybeHint();
   }
 
-  /* ---------- mostrar una página ---------- */
-  function show(n, instant){
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- mostrar una página ----------
+     dir: +1 pasa hacia adelante, -1 hacia atrás, 0/undefined sin deslizar */
+  function show(n, instant, dir){
     i = clamp(n, 0, pages.length - 1);
     resetZoom(true);
 
     const p = pages[i];
-    spinner.classList.add('show');
-    img.classList.remove('ready');
-    $('gutter').classList.remove('show');
-
-    const next = new Image();
-    next.onload = () => {
-      img.src = next.src;
-      img.alt = p.label ? ('Lámina: ' + p.label) : ('Página ' + (i+1));
-      requestAnimationFrame(() => {
-        img.classList.add('ready');
-        spinner.classList.remove('show');
-        updateGutter();
-      });
-    };
-    next.onerror = () => {
-      spinner.classList.remove('show');
-      labelEl.textContent = 'No se encontró ' + p.file;
-    };
-    next.src = 'pages/' + encodeURIComponent(p.file);
+    const animate = !instant && !!dir && !reduceMotion;
 
     // metadatos
     counter.textContent = String(i+1).padStart(2,'0');
     labelEl.textContent = p.label || ('Página ' + (i+1));
     progress.style.width = (((i+1)/pages.length)*100) + '%';
     history.replaceState(null,'', '#p' + (i+1));
+    $('btnPrev').disabled = $('tapPrev').disabled = (i===0);
+    $('btnNext').disabled = $('tapNext').disabled = (i===pages.length-1);
 
-    $('btnPrev').disabled = (i===0);
-    $('btnNext').disabled = (i===pages.length-1);
-    $('tapPrev').disabled = (i===0);
-    $('tapNext').disabled = (i===pages.length-1);
+    spinner.classList.add('show');
+    img.classList.remove('ready');
+    $('gutter').classList.remove('show');
+
+    const loader = new Image();
+    loader.onload = () => {
+      img.src = loader.src;
+      img.alt = p.label ? ('Lámina: ' + p.label) : ('Página ' + (i+1));
+
+      if(animate){
+        // la lámina entra deslizándose desde el lado del avance
+        img.style.transition = 'none';
+        img.style.transform = 'translateX(' + (dir*30) + 'px)';
+        void img.offsetWidth;                       // fuerza reflow
+        img.style.transition =
+          'transform .36s cubic-bezier(.22,.61,.36,1), opacity .3s ease';
+        img.style.transform = 'translateX(0)';
+      } else {
+        img.style.transition = instant ? 'none' : '';
+        img.style.transform = 'translateX(0)';
+      }
+
+      requestAnimationFrame(() => {
+        img.classList.add('ready');
+        spinner.classList.remove('show');
+      });
+      setTimeout(updateGutter, animate ? 300 : 0);
+    };
+    loader.onerror = () => {
+      spinner.classList.remove('show');
+      labelEl.textContent = 'No se encontró ' + p.file;
+    };
+    loader.src = 'pages/' + encodeURIComponent(p.file);
 
     preload(i+1); preload(i-1);
   }
@@ -95,8 +111,8 @@
     im.src = 'pages/' + encodeURIComponent(pages[n].file);
   }
 
-  const next = () => { if(i<pages.length-1) show(i+1); };
-  const prev = () => { if(i>0) show(i-1); };
+  const next = () => { if(i<pages.length-1) show(i+1, false, +1); };
+  const prev = () => { if(i>0) show(i-1, false, -1); };
 
   /* ---------- zoom ---------- */
   function applyZoom(instant){
