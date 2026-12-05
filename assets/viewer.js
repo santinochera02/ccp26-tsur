@@ -17,8 +17,6 @@
   const pgL      = $('pgL');
   const pgR      = $('pgR');
   const leaf     = $('leaf');
-  const leafF    = $('leafF');
-  const leafB    = $('leafB');
   const spinner  = $('spinner');
   const counter  = $('counter');
   const totalEl  = $('total');
@@ -27,8 +25,7 @@
   const hint     = $('hint');
 
   const A2 = 594 / 420;
-  const DUR = 700;                     // ms de una vuelta completa
-  const EASE = 'cubic-bezier(.3,.1,.25,1)';
+  const DUR = 1000;                    // ms de una vuelta completa (botón / tecla)
 
   let pages = [];
   let i = 0;                           // lámina abierta (0-based)
@@ -105,6 +102,8 @@
     H = Math.round(W / aspect);
     book.style.width = W + 'px';
     book.style.height = H + 'px';
+    book.style.perspective = Math.round(W * 1.9) + 'px';   // profundidad según tamaño
+    if(flip) done(flip.p > 0.5);
     if(Z.scale>1.01){ clampPan(); applyZoom(true); }
   }
 
@@ -129,76 +128,185 @@
 
   /* ---------- la vuelta de hoja ----------
      dir +1: la hoja derecha (der. de i / dorso izq. de i+1) va a la izquierda.
-     dir -1: la hoja izquierda (izq. de i / dorso der. de i-1) va a la derecha. */
+     dir -1: la hoja izquierda (izq. de i / dorso der. de i-1) va a la derecha.
+     La hoja se arma con franjas verticales encadenadas: cada una rota un poco
+     más que la anterior, y así el papel se curva (el borde lidera, el lomo acompaña). */
+  const BEND = 0.34;                   // cuánto se arquea la hoja a mitad de vuelta
+  let strips = [];
+
+  function buildLeaf(dir, to){
+    leaf.textContent = '';
+    const w = W/2;
+    const N = W > 900 ? 24 : 14;
+    const sw = w / N;
+    const bgSize = W + 'px ' + H + 'px';
+    // contenido: frente = hoja que se levanta; dorso = la página que trae
+    const frontN = i, backN = to;
+    const frontSide = dir>0 ? 'r' : 'l', backSide = dir>0 ? 'l' : 'r';
+    load(frontN); load(backN);
+    const fu = 'url("' + url(frontN) + '")', bu = 'url("' + url(backN) + '")';
+
+    strips = [];
+    let parent = leaf;
+    for(let k=0; k<N; k++){
+      const s = document.createElement('div');
+      s.className = 'strip';
+      s.style.width = (sw + 0.6) + 'px';               // leve solape: sin rendijas
+      if(k===0) s.style.left = (dir>0 ? 0 : w - sw) + 'px';
+      else      s.style.left = (dir>0 ? sw : -sw) + 'px';
+
+      // distancia de esta franja al lomo, en px de página
+      const d0 = k*sw;
+      // x dentro de la lámina A2 de cada cara
+      const xf = frontSide==='r' ? (w + d0) : (w - d0 - sw);
+      const xb = backSide==='l'  ? (w - d0 - sw) : (w + d0);
+      const f = document.createElement('div'); f.className = 'f';
+      const b = document.createElement('div'); b.className = 'b';
+      f.style.backgroundImage = fu; b.style.backgroundImage = bu;
+      f.style.backgroundSize = b.style.backgroundSize = bgSize;
+      f.style.backgroundPosition = (-xf) + 'px 0';
+      b.style.backgroundPosition = (-xb) + 'px 0';
+      const fs = document.createElement('i'), bs = document.createElement('i');
+      f.appendChild(fs); b.appendChild(bs);
+      s.appendChild(f); s.appendChild(b);
+      parent.appendChild(s);
+      strips.push({ el:s, fs, bs, prev:0 });
+      parent = s;
+    }
+  }
+
   function beginFlip(dir){
     if(flip) finishNow();
     const to = i + dir;
     if(to<0 || to>=pages.length) return false;
     resetZoom(true);
-
     leaf.className = 'leaf on ' + (dir>0 ? 'fwd' : 'bwd');
-    if(dir>0){
-      paint(leafF, i, 'r');  paint(leafB, to, 'l');
-      paint(pgR, to, 'r');   // queda debajo
-    } else {
-      paint(leafF, i, 'l');  paint(leafB, to, 'r');
-      paint(pgL, to, 'l');
-    }
-    flip = { dir, to, p:0, timer:null };
-    setProgress(0, false);
+    buildLeaf(dir, to);
+    if(dir>0) paint(pgR, to, 'r');     // queda debajo
+    else      paint(pgL, to, 'l');
+    flip = { dir, to, p:0, target:0, tween:null, raf:0, dragging:false };
+    draw(0);
     return true;
   }
 
-  // p: 0 (hoja apoyada en su lado) → 1 (hoja del otro lado)
-  function setProgress(p, animate){
+  // dibuja la hoja para un avance p (0 → 1)
+  function draw(p){
     if(!flip) return;
     flip.p = p;
-    const ang = (flip.dir>0 ? -180 : 180) * p;
-    leaf.style.transition = animate ? `transform ${DUR*Math.max(.35, animate)}ms ${EASE}` : 'none';
-    leaf.style.transform = `rotateY(${ang}deg)`;
-
-    // sombras: la hoja se oscurece de canto; la página que se descubre, a la sombra de la hoja
-    const lift = Math.sin(Math.PI * p);
-    const t = animate ? `opacity ${DUR*Math.max(.35, animate)}ms ${EASE}` : 'none';
-    [leafF, leafB].forEach(f => setShade(f, lift*0.9, t));
-    const under = flip.dir>0 ? pgR : pgL;
-    const landing = flip.dir>0 ? pgL : pgR;
-    setShade(under, (1-p)*0.9, t);
-    setShade(landing, p>0.5 ? lift*0.6 : 0, t);
+    const N = strips.length;
+    const sgn = flip.dir>0 ? -1 : 1;
+    const bend = BEND * Math.sin(Math.PI * p);
+    const ang = (s) => 180 * clamp(p + bend*(s - 0.5), 0, 1);   // ángulo del papel a distancia s del lomo
+    // luz: más clara cuanto más mira de frente; degradé continuo dentro de cada franja
+    const dark = (a) => (1 - Math.abs(Math.cos(a * Math.PI/180))) * 0.42;
+    const fwd = flip.dir > 0;
+    const dF = fwd ? 90 : 270, dB = fwd ? 270 : 90;            // del lado del lomo hacia el borde
+    let prevA = 0, xEdge = 0, a0 = ang(0);
+    for(let k=0; k<N; k++){
+      const a1 = ang((k+1) / N);
+      const a = (a0 + a1) / 2;                                  // la franja plana toma el ángulo medio
+      const st = strips[k];
+      st.el.style.transform = 'rotateY(' + (sgn*(a - prevA)).toFixed(3) + 'deg)';
+      prevA = a;
+      const g = (d, x0, x1) => `linear-gradient(${d}deg, rgba(0,0,0,${x0.toFixed(3)}), rgba(0,0,0,${x1.toFixed(3)}))`;
+      const k0 = dark(a0), k1 = dark(a1);
+      st.fs.style.background = g(dF, k0, k1);
+      st.bs.style.background = g(dB, k0, k1);
+      xEdge += Math.cos(a * Math.PI/180) / N;                  // proyección del borde (en anchos de página)
+      a0 = a1;
+    }
+    castShadow(p, xEdge);
   }
-  function setShade(el, v, t){
+
+  // sombra que la hoja proyecta sobre la página que está debajo del borde
+  function castShadow(p, xEdge){
+    const lift = Math.sin(Math.PI * p);
+    const fwd = flip.dir>0;
+    const under = fwd ? pgR : pgL, landing = fwd ? pgL : pgR;
+    const deg = (el) => (el===pgR ? 90 : 270);              // medido desde el lomo
+    const grad = (el, X, spread, alpha) =>
+      `linear-gradient(${deg(el)}deg, rgba(0,0,0,0) ${Math.max(0,X-0.4)}%, rgba(0,0,0,${alpha.toFixed(3)}) ${X}%, rgba(0,0,0,0) ${X+spread}%)`;
+    const spread = 6 + 26*lift;
+    if(xEdge >= 0){
+      setCast(under, grad(under, xEdge*100, spread, 0.42*lift));
+      setCast(landing, `linear-gradient(${deg(landing)}deg, rgba(0,0,0,${(0.18*lift).toFixed(3)}), rgba(0,0,0,0) 30%)`);
+    } else {
+      setCast(landing, grad(landing, -xEdge*100, spread, 0.42*lift));
+      setCast(under, `linear-gradient(${deg(under)}deg, rgba(0,0,0,${(0.22*lift).toFixed(3)}), rgba(0,0,0,0) 35%)`);
+    }
+  }
+  function setCast(el, bg){
     const sh = el.querySelector('.sh');
-    sh.style.transition = t || 'none';
+    sh.style.transition = 'none';
+    sh.style.background = bg;
+    sh.style.setProperty('--sh', '1');
+  }
+  function setShade(el, v){
+    const sh = el.querySelector('.sh');
+    sh.style.background = '';
     sh.style.setProperty('--sh', v.toFixed(3));
   }
 
-  // termina la vuelta: commit (llega al otro lado) o vuelve atrás
-  function settle(commit){
+  /* ---------- motor: un solo bucle de cuadros ---------- */
+  const easeInOut = (t) => 0.5 - 0.5*Math.cos(Math.PI*t);                 // como papel: arranca y frena suave
+  const easeOut   = (t) => 1 - Math.pow(1 - t, 3);
+  function loop(now){
+    const f = flip;
+    if(!f) return;
+    if(f.tween){
+      const tw = f.tween;
+      const t = clamp((now - tw.t0) / tw.dur, 0, 1);
+      draw(tw.from + (tw.to - tw.from) * tw.ease(t));
+      if(t >= 1){ done(tw.to === 1); return; }
+    } else if(f.dragging){
+      // la hoja sigue al dedo con un leve retardo: más orgánico
+      const d = f.target - f.p;
+      draw(Math.abs(d) < 0.0008 ? f.target : f.p + d*0.32);
+    }
+    f.raf = requestAnimationFrame(loop);
+  }
+  function run(){ if(flip && !flip.raf) flip.raf = requestAnimationFrame(loop); }
+
+  // termina la vuelta: commit (llega al otro lado) o vuelve atrás.
+  // vel: velocidad al soltar (avance por ms) para continuar el impulso
+  function settle(commit, vel){
     if(!flip) return;
     const f = flip;
+    f.dragging = false;
     f.commit = commit;
-    const remaining = commit ? (1 - f.p) : f.p;
-    if(reduceMotion || remaining < 0.02){ done(commit); return; }
-    setProgress(commit ? 1 : 0, remaining);
-    f.timer = setTimeout(() => done(commit), DUR*Math.max(.35, remaining) + 20);
+    const to = commit ? 1 : 0;
+    const remaining = Math.abs(to - f.p);
+    if(reduceMotion || remaining < 0.01){ done(commit); return; }
+    let dur, ease;
+    if(vel == null){                       // vuelta por botón / tecla
+      dur = DUR; ease = easeInOut;
+    } else {                               // al soltar: sale con el impulso que traía
+      const v = Math.abs(vel) * (Math.sign(vel) === Math.sign(to - f.p) ? 1 : 0);
+      dur = clamp(remaining / Math.max(v, 0.0012) * 3, 220, 200 + DUR*remaining);
+      ease = easeOut;
+    }
+    f.tween = { from:f.p, to, t0:performance.now(), dur, ease };
+    // seguro: si el navegador no da cuadros (pestaña en segundo plano), termina igual
+    clearTimeout(f.safety);
+    f.safety = setTimeout(() => { if(flip === f) done(commit); }, dur + 200);
+    run();
   }
   function done(commit){
     if(!flip) return;
-    clearTimeout(flip.timer);
+    cancelAnimationFrame(flip.raf);
+    clearTimeout(flip.safety);
     if(commit) i = flip.to;
     flip = null;
-    leaf.style.transition = 'none';
-    leaf.style.transform = 'none';
+    leaf.textContent = '';
+    strips = [];
     render();
   }
-  function finishNow(){ if(flip) done(flip.timer ? flip.commit : flip.p > 0.5); }
+  function finishNow(){ if(flip) done(flip.tween ? flip.commit : flip.p > 0.5); }
 
   function turn(dir){
     if(flip) finishNow();
     if(!beginFlip(dir)) return;
     if(reduceMotion){ done(true); return; }
-    // pequeño arranque para que la hoja "despegue" antes de animar
-    void leaf.offsetWidth;            // fija el estado inicial antes de animar
     settle(true);
   }
   const next = () => turn(+1);
@@ -261,7 +369,7 @@
       start.pinchDist = dist(a,b);
       start.pinchScale = Z.scale;
       start.pinch = true;
-      if(start.dragFlip){ settle(false); start.dragFlip = false; }
+      if(start.dragFlip){ settle(false, 0); start.dragFlip = false; }
     }
   }
 
@@ -295,12 +403,16 @@
       if(flip) finishNow();
       start.dragFlip = beginFlip(dx<0 ? +1 : -1);
       start.dir = dx<0 ? +1 : -1;
+      if(start.dragFlip){ flip.dragging = true; start.hist = []; run(); }
     }
-    if(start.dragFlip){
-      // el borde de la hoja sigue al dedo: recorrer el ancho de la revista = vuelta completa
-      const p = clamp((-dx * start.dir) / (W * 0.85), 0, 1);
-      setProgress(p, false);
-      start.last = { x:e.clientX, t:Date.now() };
+    if(start.dragFlip && flip){
+      // el borde de la hoja queda bajo el dedo: proyección del giro (coseno)
+      const u = 1 - (-dx * start.dir) / (W/2);
+      const p = Math.acos(clamp(u, -1, 1)) / Math.PI;
+      flip.target = p;
+      const now = performance.now();
+      start.hist.push({ t:now, p });
+      while(start.hist.length > 2 && now - start.hist[0].t > 90) start.hist.shift();
     }
   }
 
@@ -312,10 +424,10 @@
     const dt = Date.now() - start.t;
     if(start.dragFlip && flip){
       const dx = e.clientX - start.x;
-      const v = start.last ? (e.clientX - start.last.x) / Math.max(1, Date.now() - start.last.t) : 0;
-      const flick = (-v * start.dir) > 0.4;           // px/ms en el sentido de la vuelta
-      const back  = (v * start.dir) > 0.4;
-      settle(!back && (flip.p > 0.35 || flick));
+      const h = start.hist || [];
+      const vel = h.length > 1 ? (h[h.length-1].p - h[0].p) / Math.max(1, h[h.length-1].t - h[0].t) : 0;
+      const flick = vel > 0.0015, back = vel < -0.0015;     // avance por ms
+      settle(!back && (flip.target > 0.35 || flick), vel);
       if(Math.abs(dx) > 20) mark();
     } else if(Z.scale>1.01){
       applyZoom(false);

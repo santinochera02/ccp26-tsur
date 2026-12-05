@@ -78,6 +78,10 @@ página derecha y la corrés a la izquierda"*.
 - La hoja sigue al dedo/mouse; al soltar termina la vuelta (o vuelve si no se pasó del ~35 %).
   Toque en los bordes, flechas, teclado, rueda: vuelta animada.
 - Las imágenes siguen siendo la A2 entera: cada página muestra su mitad por CSS (no se parten archivos).
+- **Pulido (05/12):** la hoja se arma con 24 franjas (14 en celu) que se curvan como papel
+  (el borde lidera, el lomo acompaña), con luz continua según el ángulo y sombra proyectada
+  que sigue al borde. El borde queda bajo el dedo; al soltar sigue con la inercia que traía.
+  Botón/tecla: 1 s con aceleración y frenado suaves.
 - **Descartado:** (1) partir en dos imágenes; (2) "cinta continua" que corre de A3 en A3 (probada y rechazada).
 
 ## Pendientes menores / ideas sueltas
