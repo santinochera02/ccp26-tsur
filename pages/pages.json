@@ -1,57 +1,680 @@
 {
-  "title": "Estructuras — Carpeta digital CCP",
-  "pages": [
-    {
-      "file": "01-ccp-es-00-caratula.webp",
-      "label": "00 · Caratula"
-    },
-    {
-      "file": "02-ccp-es-01-axonometria-estructural.webp",
-      "label": "01 · Axonometria estructural"
-    },
-    {
-      "file": "03-ccp-es-02-fundacion-subsuelo.webp",
-      "label": "02 · Fundacion subsuelo"
-    },
-    {
-      "file": "04-ccp-es-03-fundacion-planta-baja.webp",
-      "label": "03 · Fundacion planta baja"
-    },
-    {
-      "file": "05-ccp-es-04-sobre-planta-baja-vigas.webp",
-      "label": "04 · Sobre planta baja - vigas"
-    },
-    {
-      "file": "06-ccp-es-05-sobre-planta-baja-losas.webp",
-      "label": "05 · Sobre planta baja - losas"
-    },
-    {
-      "file": "07-ccp-es-06-sobre-nivel-1.webp",
-      "label": "06 · Sobre nivel 1"
-    },
-    {
-      "file": "08-ccp-es-07-cortes-estructurales.webp",
-      "label": "07 · Cortes estructurales"
-    },
-    {
-      "file": "09-ccp-es-08-uniones-tipo-y-montaje.webp",
-      "label": "08 · Uniones tipo y montaje"
-    },
-    {
-      "file": "10-ccp-es-09-catalogo-de-uniones.webp",
-      "label": "09 · Catalogo de uniones"
-    },
-    {
-      "file": "11-ccp-es-10-nudos-desplegados-1-3.webp",
-      "label": "10 · Nudos desplegados 1-3"
-    },
-    {
-      "file": "12-ccp-es-11-nudos-desplegados-2-3.webp",
-      "label": "11 · Nudos desplegados 2-3"
-    },
-    {
-      "file": "13-ccp-es-12-nudos-desplegados-3-3.webp",
-      "label": "12 · Nudos desplegados 3-3"
-    }
-  ]
+ "title": "Entrega final — Carpeta digital CCP",
+ "tiers": true,
+ "pages": [
+  {
+   "file": "001.webp",
+   "label": "Tapa",
+   "single": "r"
+  },
+  {
+   "file": "002.webp",
+   "label": "Presentación"
+  },
+  {
+   "file": "003.webp",
+   "label": "Presentación"
+  },
+  {
+   "file": "004.webp",
+   "label": "Índice"
+  },
+  {
+   "file": "005.webp",
+   "label": "Aproximaciones · .8–.9"
+  },
+  {
+   "file": "006.webp",
+   "label": "Aproximaciones · .10–.11"
+  },
+  {
+   "file": "007.webp",
+   "label": "Aproximaciones · .12–.13"
+  },
+  {
+   "file": "008.webp",
+   "label": "Aproximaciones · .14–.15"
+  },
+  {
+   "file": "009.webp",
+   "label": "Aproximaciones · .16–.17"
+  },
+  {
+   "file": "010.webp",
+   "label": "Aproximaciones · .18–.19"
+  },
+  {
+   "file": "011.webp",
+   "label": "Aproximaciones · .20–.21"
+  },
+  {
+   "file": "012.webp",
+   "label": "Aproximaciones · .22–.23"
+  },
+  {
+   "file": "013.webp",
+   "label": "Aproximaciones · .24–.25"
+  },
+  {
+   "file": "014.webp",
+   "label": "Aproximaciones · .26–.27"
+  },
+  {
+   "file": "015.webp",
+   "label": "Aproximaciones · .28–.29"
+  },
+  {
+   "file": "016.webp",
+   "label": "Aproximaciones · .30–.31"
+  },
+  {
+   "file": "017.webp",
+   "label": "Aproximaciones · .32–.33"
+  },
+  {
+   "file": "018.webp",
+   "label": "Proyecto · .34–.35"
+  },
+  {
+   "file": "019.webp",
+   "label": "Proyecto · .36–.37"
+  },
+  {
+   "file": "020.webp",
+   "label": "Proyecto · .38–.39"
+  },
+  {
+   "file": "021.webp",
+   "label": "Proyecto · .40–.41"
+  },
+  {
+   "file": "022.webp",
+   "label": "Proyecto · .42–.43"
+  },
+  {
+   "file": "023.webp",
+   "label": "Proyecto · .44–.45"
+  },
+  {
+   "file": "024.webp",
+   "label": "Proyecto · .46–.47"
+  },
+  {
+   "file": "025.webp",
+   "label": "Proyecto · .48–.49"
+  },
+  {
+   "file": "026.webp",
+   "label": "Proyecto · .50–.51"
+  },
+  {
+   "file": "027.webp",
+   "label": "Proyecto · .52–.53"
+  },
+  {
+   "file": "028.webp",
+   "label": "Proyecto · .54–.55"
+  },
+  {
+   "file": "029.webp",
+   "label": "Proyecto · .56–.57"
+  },
+  {
+   "file": "030.webp",
+   "label": "Proyecto · .58–.59"
+  },
+  {
+   "file": "031.webp",
+   "label": "Proyecto · .60–.61"
+  },
+  {
+   "file": "032.webp",
+   "label": "Construcción · .62–.63"
+  },
+  {
+   "file": "033.webp",
+   "label": "Construcción · .64–.65"
+  },
+  {
+   "file": "034.webp",
+   "label": "Construcción · .66–.67"
+  },
+  {
+   "file": "035.webp",
+   "label": "Construcción · .68–.69"
+  },
+  {
+   "file": "036.webp",
+   "label": "Construcción · .70–.71"
+  },
+  {
+   "file": "037.webp",
+   "label": "Construcción · .72–.73"
+  },
+  {
+   "file": "038.webp",
+   "label": "Construcción · .74–.75"
+  },
+  {
+   "file": "039.webp",
+   "label": "Construcción · .76–.77"
+  },
+  {
+   "file": "040.webp",
+   "label": "Construcción · .78–.79"
+  },
+  {
+   "file": "041.webp",
+   "label": "Construcción · .80–.81"
+  },
+  {
+   "file": "042.webp",
+   "label": "Construcción · .80–.81"
+  },
+  {
+   "file": "043.webp",
+   "label": "Construcción · .82–.83"
+  },
+  {
+   "file": "044.webp",
+   "label": "Construcción · .84–.85"
+  },
+  {
+   "file": "045.webp",
+   "label": "Construcción · .86–.87"
+  },
+  {
+   "file": "046.webp",
+   "label": "Construcción · .88–.89"
+  },
+  {
+   "file": "047.webp",
+   "label": "Construcción · .90–.91"
+  },
+  {
+   "file": "048.webp",
+   "label": "Construcción · .92–.93"
+  },
+  {
+   "file": "049.webp",
+   "label": "Construcción · .94–.95"
+  },
+  {
+   "file": "050.webp",
+   "label": "Construcción · .96–.97"
+  },
+  {
+   "file": "051.webp",
+   "label": "Construcción · .98–.99"
+  },
+  {
+   "file": "052.webp",
+   "label": "Construcción · .100–.101"
+  },
+  {
+   "file": "053.webp",
+   "label": "Construcción · .102–.103"
+  },
+  {
+   "file": "054.webp",
+   "label": "Construcción · .104–.105"
+  },
+  {
+   "file": "055.webp",
+   "label": "Construcción · .106–.107"
+  },
+  {
+   "file": "056.webp",
+   "label": "Construcción · .108–.109"
+  },
+  {
+   "file": "057.webp",
+   "label": "Construcción · .110–.111"
+  },
+  {
+   "file": "058.webp",
+   "label": "Construcción · .112–.113"
+  },
+  {
+   "file": "059.webp",
+   "label": "Construcción · .114–.115"
+  },
+  {
+   "file": "060.webp",
+   "label": "Construcción · .116–.117"
+  },
+  {
+   "file": "061.webp",
+   "label": "Construcción · .118–.119"
+  },
+  {
+   "file": "062.webp",
+   "label": "Construcción · .120–.121"
+  },
+  {
+   "file": "063.webp",
+   "label": "Construcción · .122–.123"
+  },
+  {
+   "file": "064.webp",
+   "label": "Construcción · .124–.125"
+  },
+  {
+   "file": "065.webp",
+   "label": "Construcción · .126–.127"
+  },
+  {
+   "file": "066.webp",
+   "label": "Construcción · .128–.129"
+  },
+  {
+   "file": "067.webp",
+   "label": "Construcción · .130–.131"
+  },
+  {
+   "file": "068.webp",
+   "label": "Construcción · .132–.133"
+  },
+  {
+   "file": "069.webp",
+   "label": "Construcción · .134–.135"
+  },
+  {
+   "file": "070.webp",
+   "label": "Construcción · .136–.137"
+  },
+  {
+   "file": "071.webp",
+   "label": "Construcción · .138–.139"
+  },
+  {
+   "file": "072.webp",
+   "label": "Construcción · .140–.141"
+  },
+  {
+   "file": "073.webp",
+   "label": "Construcción · .142–.143"
+  },
+  {
+   "file": "074.webp",
+   "label": "Construcción · .144–.145"
+  },
+  {
+   "file": "075.webp",
+   "label": "Construcción · .146–.147"
+  },
+  {
+   "file": "076.webp",
+   "label": "Construcción · .148–.149"
+  },
+  {
+   "file": "077.webp",
+   "label": "Construcción · .150–.151"
+  },
+  {
+   "file": "078.webp",
+   "label": "Construcción · .152–.153"
+  },
+  {
+   "file": "079.webp",
+   "label": "Construcción · .154–.155"
+  },
+  {
+   "file": "080.webp",
+   "label": "Construcción · .156–.157"
+  },
+  {
+   "file": "081.webp",
+   "label": "Construcción · .158–.159"
+  },
+  {
+   "file": "082.webp",
+   "label": "Construcción · .160–.161"
+  },
+  {
+   "file": "083.webp",
+   "label": "Construcción · .160–.161"
+  },
+  {
+   "file": "084.webp",
+   "label": "Construcción · .162–.163"
+  },
+  {
+   "file": "085.webp",
+   "label": "Construcción · .164–.165"
+  },
+  {
+   "file": "086.webp",
+   "label": "Construcción · .166–.167"
+  },
+  {
+   "file": "087.webp",
+   "label": "Estructura · .168–.169"
+  },
+  {
+   "file": "088.webp",
+   "label": "Estructura · .170–.171"
+  },
+  {
+   "file": "089.webp",
+   "label": "Estructura · .172–.173"
+  },
+  {
+   "file": "090.webp",
+   "label": "Estructura · .174–.175"
+  },
+  {
+   "file": "091.webp",
+   "label": "Estructura · .176–.177"
+  },
+  {
+   "file": "092.webp",
+   "label": "Estructura · .178–.179"
+  },
+  {
+   "file": "093.webp",
+   "label": "Estructura · .180–.181"
+  },
+  {
+   "file": "094.webp",
+   "label": "Estructura · .182–.183"
+  },
+  {
+   "file": "095.webp",
+   "label": "Estructura · .184–.185"
+  },
+  {
+   "file": "096.webp",
+   "label": "Estructura · .186–.187"
+  },
+  {
+   "file": "097.webp",
+   "label": "Estructura · .188–.189"
+  },
+  {
+   "file": "098.webp",
+   "label": "Estructura · .190–.191"
+  },
+  {
+   "file": "099.webp",
+   "label": "Estructura · .192–.193"
+  },
+  {
+   "file": "100.webp",
+   "label": "Eléctrica · .194–.195"
+  },
+  {
+   "file": "101.webp",
+   "label": "Eléctrica · .196–.197"
+  },
+  {
+   "file": "102.webp",
+   "label": "Eléctrica · .198–.199"
+  },
+  {
+   "file": "103.webp",
+   "label": "Eléctrica · .200–.201"
+  },
+  {
+   "file": "104.webp",
+   "label": "Eléctrica · .202–.203"
+  },
+  {
+   "file": "105.webp",
+   "label": "Eléctrica · .204–.205"
+  },
+  {
+   "file": "106.webp",
+   "label": "Eléctrica · .206–.207"
+  },
+  {
+   "file": "107.webp",
+   "label": "Eléctrica · .208–.209"
+  },
+  {
+   "file": "108.webp",
+   "label": "Eléctrica · .210–.211"
+  },
+  {
+   "file": "109.webp",
+   "label": "Eléctrica · .212–.213"
+  },
+  {
+   "file": "110.webp",
+   "label": "Eléctrica · .214–.215"
+  },
+  {
+   "file": "111.webp",
+   "label": "Eléctrica · .216–.217"
+  },
+  {
+   "file": "112.webp",
+   "label": "Eléctrica · .218–.219"
+  },
+  {
+   "file": "113.webp",
+   "label": "Eléctrica · .220–.221"
+  },
+  {
+   "file": "114.webp",
+   "label": "Eléctrica · .222–.223"
+  },
+  {
+   "file": "115.webp",
+   "label": "Eléctrica · .224–.225"
+  },
+  {
+   "file": "116.webp",
+   "label": "Eléctrica · .226–.227"
+  },
+  {
+   "file": "117.webp",
+   "label": "Eléctrica · .228–.229"
+  },
+  {
+   "file": "118.webp",
+   "label": "Eléctrica · .230–.231"
+  },
+  {
+   "file": "119.webp",
+   "label": "Eléctrica · .232–.233"
+  },
+  {
+   "file": "120.webp",
+   "label": "Eléctrica · .234–.235"
+  },
+  {
+   "file": "121.webp",
+   "label": "Eléctrica · .236–.237"
+  },
+  {
+   "file": "122.webp",
+   "label": "Eléctrica · .238–.239"
+  },
+  {
+   "file": "123.webp",
+   "label": "Eléctrica · .240–.241"
+  },
+  {
+   "file": "124.webp",
+   "label": "Eléctrica · .242–.243"
+  },
+  {
+   "file": "125.webp",
+   "label": "Lumínico · .244–.245"
+  },
+  {
+   "file": "126.webp",
+   "label": "Lumínico · .246–.247"
+  },
+  {
+   "file": "127.webp",
+   "label": "Lumínico · .248–.249"
+  },
+  {
+   "file": "128.webp",
+   "label": "Lumínico · .250–.251"
+  },
+  {
+   "file": "129.webp",
+   "label": "Lumínico · .252–.253"
+  },
+  {
+   "file": "130.webp",
+   "label": "Lumínico · .254–.255"
+  },
+  {
+   "file": "131.webp",
+   "label": "Lumínico · .256–.257"
+  },
+  {
+   "file": "132.webp",
+   "label": "Lumínico · .258–.259"
+  },
+  {
+   "file": "133.webp",
+   "label": "Lumínico · .260–.261"
+  },
+  {
+   "file": "134.webp",
+   "label": "Lumínico · .260–.261"
+  },
+  {
+   "file": "135.webp",
+   "label": "Lumínico · .262–.263"
+  },
+  {
+   "file": "136.webp",
+   "label": "Lumínico · .264–.265"
+  },
+  {
+   "file": "137.webp",
+   "label": "Lumínico · .266–.267"
+  },
+  {
+   "file": "138.webp",
+   "label": "Térmico · .268–.269"
+  },
+  {
+   "file": "139.webp",
+   "label": "Térmico · .270–.271"
+  },
+  {
+   "file": "140.webp",
+   "label": "Térmico · .272–.273"
+  },
+  {
+   "file": "141.webp",
+   "label": "Térmico · .274–.275"
+  },
+  {
+   "file": "142.webp",
+   "label": "Térmico · .276–.277"
+  },
+  {
+   "file": "143.webp",
+   "label": "Térmico · .278–.279"
+  },
+  {
+   "file": "144.webp",
+   "label": "Térmico · .280–.281"
+  },
+  {
+   "file": "145.webp",
+   "label": "Térmico · .282–.283"
+  },
+  {
+   "file": "146.webp",
+   "label": "Térmico · .284–.285"
+  },
+  {
+   "file": "147.webp",
+   "label": "Sanitaria · .286–.287"
+  },
+  {
+   "file": "148.webp",
+   "label": "Sanitaria · .288–.289"
+  },
+  {
+   "file": "149.webp",
+   "label": "Sanitaria · .290–.291"
+  },
+  {
+   "file": "150.webp",
+   "label": "Sanitaria · .292–.293"
+  },
+  {
+   "file": "151.webp",
+   "label": "Sanitaria · .294–.295"
+  },
+  {
+   "file": "152.webp",
+   "label": "Sanitaria · .296–.297"
+  },
+  {
+   "file": "153.webp",
+   "label": "Sanitaria · .298–.299"
+  },
+  {
+   "file": "154.webp",
+   "label": "Sanitaria · .300–.301"
+  },
+  {
+   "file": "155.webp",
+   "label": "Sanitaria · .302–.303"
+  },
+  {
+   "file": "156.webp",
+   "label": "Sanitaria · .304–.305"
+  },
+  {
+   "file": "157.webp",
+   "label": "Sanitaria · .306–.307"
+  },
+  {
+   "file": "158.webp",
+   "label": "Natural · .308–.309"
+  },
+  {
+   "file": "159.webp",
+   "label": "Natural · .310–.311"
+  },
+  {
+   "file": "160.webp",
+   "label": "Natural · .312–.313"
+  },
+  {
+   "file": "161.webp",
+   "label": "Natural · .314–.315"
+  },
+  {
+   "file": "162.webp",
+   "label": "Natural · .316–.317"
+  },
+  {
+   "file": "163.webp",
+   "label": "Natural · .318–.319"
+  },
+  {
+   "file": "164.webp",
+   "label": "Natural · .320–.321"
+  },
+  {
+   "file": "165.webp",
+   "label": "Cierre · .322–.323"
+  },
+  {
+   "file": "166.webp",
+   "label": "Cierre"
+  },
+  {
+   "file": "167.webp",
+   "label": "Cierre"
+  },
+  {
+   "file": "168.webp",
+   "label": "Contratapa",
+   "single": "l"
+  }
+ ]
 }

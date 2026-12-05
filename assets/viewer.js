@@ -32,6 +32,7 @@
   let W = 0, H = 0;                    // tamaño de la revista abierta
   let aspect = A2;
   let touched = false;
+  let DIG = 2;                         // cifras del contador
   let flip = null;                     // {dir, p, timer}
   const cache = new Map();             // imágenes precargadas
 
@@ -45,6 +46,7 @@
       if(!res.ok) throw new Error('pages.json ' + res.status);
       const data = await res.json();
       pages = (data.pages || data).filter(p => p && p.file);
+      tiers = !!data.tiers;
     }catch(err){
       console.error('No se pudo cargar pages/pages.json', err);
       labelEl.textContent = 'Error al cargar';
@@ -52,7 +54,8 @@
     }
     if(!pages.length){ labelEl.textContent = 'Sin páginas'; return; }
 
-    totalEl.textContent = String(pages.length).padStart(2,'0');
+    DIG = Math.max(2, String(pages.length).length);
+    totalEl.textContent = String(pages.length);
     i = clamp((parseInt((location.hash.match(/\d+/)||[])[0],10) || 1) - 1, 0, pages.length-1);
 
     layout();
@@ -61,37 +64,63 @@
     maybeHint();
   }
 
-  /* ---------- imágenes ---------- */
-  const url = (n) => 'pages/' + encodeURIComponent(pages[n].file);
-  function load(n){
+  /* ---------- imágenes ----------
+     Con "tiers" en el manifiesto hay dos niveles por página:
+     lo/ liviana para pasar hojas, hi/ nítida para la página quieta y el zoom. */
+  let tiers = false;
+  const url = (n, hi) => 'pages/' + (tiers ? (hi ? 'hi/' : 'lo/') : '') + encodeURIComponent(pages[n].file);
+  const ok = (im) => im && im.complete && im.naturalWidth > 0;
+  const LIMIT = { l:12, h:3 };         // cuántas guardar decodificadas
+  function load(n, hi){
     if(n<0 || n>=pages.length) return null;
-    if(cache.has(n)) return cache.get(n);
+    hi = hi && tiers;
+    const key = (hi ? 'h' : 'l') + n;
+    if(cache.has(key)) return cache.get(key);
     const im = new Image();
     im.decoding = 'async';
     im.onload = () => {
-      const a = im.naturalWidth / im.naturalHeight;
-      if(n===i && a && Math.abs(a-aspect) > 0.01){ aspect = a; layout(); }
+      if(!hi){
+        const a = im.naturalWidth / im.naturalHeight * (pages[n].single ? 2 : 1);
+        if(n===i && a && Math.abs(a-aspect) > 0.01){ aspect = a; layout(); }
+      } else if(n===i && !flip){
+        paintStill();                  // cambia a la nítida sin saltos
+      }
       updateSpinner();
     };
-    im.src = url(n);
-    cache.set(n, im);
-    // no guardar demasiadas láminas decodificadas en memoria
-    if(cache.size > 9){
-      [...cache.keys()].sort((a,b)=>Math.abs(b-i)-Math.abs(a-i)).slice(0, cache.size-9)
-        .forEach(key => cache.delete(key));
+    im.src = url(n, hi);
+    cache.set(key, im);
+    const t = hi ? 'h' : 'l';
+    const mine = [...cache.keys()].filter(k => k[0]===t);
+    if(mine.length > LIMIT[t]){
+      mine.sort((a,b)=>Math.abs(+b.slice(1)-i)-Math.abs(+a.slice(1)-i))
+        .slice(0, mine.length-LIMIT[t]).forEach(k => cache.delete(k));
     }
     return im;
   }
+  // la mejor imagen ya disponible de la lámina n
+  function best(n){
+    return ok(cache.get('h'+n)) ? url(n, true) : url(n, false);
+  }
   // pinta en `el` la mitad `side` ('l' | 'r') de la lámina n
   function paint(el, n, side){
+    el.classList.remove('blank');
     if(n<0 || n>=pages.length){ el.style.backgroundImage = 'none'; return; }
+    const pg = pages[n];
+    if(pg.single && pg.single !== side){
+      el.style.backgroundImage = 'none'; el.classList.add('blank'); return;
+    }
     load(n);
-    el.style.backgroundImage = 'url("' + url(n) + '")';
-    el.style.backgroundPosition = side==='l' ? '0 0' : '100% 0';
+    el.style.backgroundImage = 'url("' + best(n) + '")';
+    if(pg.single){ el.style.backgroundSize = '100% 100%'; el.style.backgroundPosition = '0 0'; }
+    else { el.style.backgroundSize = '200% 100%'; el.style.backgroundPosition = side==='l' ? '0 0' : '100% 0'; }
+  }
+  function paintStill(){
+    paint(pgL, i, 'l');
+    paint(pgR, i, 'r');
+    book.classList.toggle('single', !!pages[i].single);
   }
   function updateSpinner(){
-    const im = cache.get(i);
-    spinner.classList.toggle('show', !(im && im.complete && im.naturalWidth));
+    spinner.classList.toggle('show', !ok(cache.get('l'+i)));
   }
 
   /* ---------- tamaño ---------- */
@@ -109,13 +138,13 @@
 
   /* ---------- estado quieto: la lámina i abierta ---------- */
   function render(){
-    paint(pgL, i, 'l');
-    paint(pgR, i, 'r');
+    paintStill();
+    load(i, true);                     // la nítida, para la página quieta
     leaf.className = 'leaf';
     setShade(pgL, 0); setShade(pgR, 0);
 
     const p = pages[i];
-    counter.textContent = String(i+1).padStart(2,'0');
+    counter.textContent = String(i+1).padStart(DIG,'0');
     labelEl.textContent = p.label || ('Lámina ' + (i+1));
     progress.style.width = (((i+1)/pages.length)*100) + '%';
     history.replaceState(null, '', '#p' + (i+1));
@@ -144,7 +173,20 @@
     const frontN = i, backN = to;
     const frontSide = dir>0 ? 'r' : 'l', backSide = dir>0 ? 'l' : 'r';
     load(frontN); load(backN);
-    const fu = 'url("' + url(frontN) + '")', bu = 'url("' + url(backN) + '")';
+    const fu = 'url("' + best(frontN) + '")', bu = 'url("' + best(backN) + '")';
+    // pinta una cara: x = posición dentro de la A2; las páginas sueltas son media A2
+    const face = (el, n, side, bg, x) => {
+      const pg = pages[n];
+      if(pg.single && pg.single !== side){ el.style.background = 'transparent'; return; }
+      el.style.backgroundImage = bg;
+      if(pg.single){
+        el.style.backgroundSize = w + 'px ' + H + 'px';
+        el.style.backgroundPosition = (-(x - (side==='r' ? w : 0))) + 'px 0';
+      } else {
+        el.style.backgroundSize = bgSize;
+        el.style.backgroundPosition = (-x) + 'px 0';
+      }
+    };
 
     strips = [];
     let parent = leaf;
@@ -162,10 +204,8 @@
       const xb = backSide==='l'  ? (w - d0 - sw) : (w + d0);
       const f = document.createElement('div'); f.className = 'f';
       const b = document.createElement('div'); b.className = 'b';
-      f.style.backgroundImage = fu; b.style.backgroundImage = bu;
-      f.style.backgroundSize = b.style.backgroundSize = bgSize;
-      f.style.backgroundPosition = (-xf) + 'px 0';
-      b.style.backgroundPosition = (-xb) + 'px 0';
+      face(f, frontN, frontSide, fu, xf);
+      face(b, backN, backSide, bu, xb);
       const fs = document.createElement('i'), bs = document.createElement('i');
       f.appendChild(fs); b.appendChild(bs);
       s.appendChild(f); s.appendChild(b);

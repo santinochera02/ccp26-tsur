@@ -47,18 +47,21 @@ carpeta-digital/
 ```
 
 ## Cómo cargar láminas (conversor)
-Los PDF finales están en:
-`G:\Mi unidad\TFC 2026\02_2DO SEM\00_ENTREGA FINAL\VINCULOS IN DESIGN\<DISCIPLINA>\`
-(131 PDF en total, uno por lámina, agrupados por disciplina: ESTRUCTURAS, ELECTRICA, etc.)
+**Flujo actual (desde 05/12): el PDF único de la entrega.**
+```
+python tools/book_to_pages.py --pdf "G:\Mi unidad\TFC 2026\02_2DO SEM\00_ENTREGA FINAL\VINCULOS IN DESIGN\ENTREGA FINALL.pdf"
+```
+- Cada página (una A2) sale en dos niveles: `pages/lo/NNN.webp` (~1800 px, para pasar hojas)
+  y `pages/hi/NNN.webp` (180 dpi, WebP q82, se carga con la página quieta y para el zoom).
+- Arma `pages/pages.json` con `"tiers": true`, nombres desde el encabezado de la lámina
+  ("Construcción · .82–.83") y marca las A3 sueltas: tapa a la derecha, contratapa a la izquierda.
+- Para cambiar de PDF (ej. `ENTREGA FINALv2.pdf`), volver a correrlo: borra y regenera `lo/` y `hi/`.
 
-```
-python tools/pdf_to_pages.py --src "<carpeta de la disciplina>" --disc "Estructuras" --dpi 200
-```
-Rasteriza con PyMuPDF a WebP 200 dpi y reescribe `pages/pages.json`. (Pesos: ~200 KB–1 MB por lámina.)
+Conversor viejo (un PDF por lámina, carpeta por disciplina): `tools/pdf_to_pages.py` (sin niveles).
 
 ## Estado actual (lo que está PUBLICADO)
-- Publicado como **PRUEBA** con **ESTRUCTURAS** (13 láminas A2 **enteras**).
-- **Falta** cargar el resto de las disciplinas (Santiago avisó que la carpeta **todavía no está terminada**; NO cargar todo aún — él va a ir puliendo).
+- **Entrega completa** cargada desde `ENTREGA FINALL.pdf` (168 páginas: tapa, 166 A2, contratapa).
+- Existe un `ENTREGA FINALv2.pdf` más nuevo (05/12); falta que Santiago diga cuál es el definitivo.
 
 ## Qué tiene el visor hoy
 - Navegación: swipe, flechas ← →, botones, toque en los bordes.
