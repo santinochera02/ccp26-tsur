@@ -56,7 +56,10 @@
 
     DIG = Math.max(2, String(pages.length).length);
     totalEl.textContent = String(pages.length);
-    i = clamp((parseInt((location.hash.match(/\d+/)||[])[0],10) || 1) - 1, 0, pages.length-1);
+    // siempre arranca desde la tapa (y limpia restos de enlaces viejos #pN)
+    i = 0;
+    if(location.hash) history.replaceState(null, '', location.pathname + location.search);
+    buildSections();
 
     layout();
     render();
@@ -133,12 +136,24 @@
     book.style.height = H + 'px';
     book.style.perspective = Math.round(W * 1.9) + 'px';   // profundidad según tamaño
     if(flip) done(flip.p > 0.5);
+    else setBookX(shiftFor(i));
     if(Z.scale>1.01){ clampPan(); applyZoom(true); }
   }
+
+  /* ---------- hojas sueltas centradas ----------
+     La tapa (sola a la derecha) y la contratapa (sola a la izquierda) quedan
+     centradas; al pasar la hoja la revista se desliza hasta quedar abierta. */
+  function shiftFor(n){
+    const pg = pages[n];
+    if(!pg || !pg.single) return 0;
+    return pg.single === 'r' ? -W/4 : W/4;
+  }
+  function setBookX(x){ book.style.setProperty('--bx', x.toFixed(1) + 'px'); }
 
   /* ---------- estado quieto: la lámina i abierta ---------- */
   function render(){
     paintStill();
+    setBookX(shiftFor(i));
     load(i, true);                     // la nítida, para la página quieta
     leaf.className = 'leaf';
     setShade(pgL, 0); setShade(pgR, 0);
@@ -147,9 +162,8 @@
     counter.textContent = String(i+1).padStart(DIG,'0');
     labelEl.textContent = p.label || ('Lámina ' + (i+1));
     progress.style.width = (((i+1)/pages.length)*100) + '%';
-    history.replaceState(null, '', '#p' + (i+1));
-    $('btnPrev').disabled = (i===0);
-    $('btnNext').disabled = (i===pages.length-1);
+    $('btnPrev').disabled = $('btnFirst').disabled = (i===0);
+    $('btnNext').disabled = $('btnLast').disabled = (i===pages.length-1);
 
     updateSpinner();
     [i+1, i-1, i+2].forEach(load);
@@ -256,6 +270,8 @@
       a0 = a1;
     }
     castShadow(p, xEdge);
+    const x0 = shiftFor(i), x1 = shiftFor(flip.to);
+    if(x0 !== x1) setBookX(x0 + (x1 - x0) * easeInOut(p));
   }
 
   // sombra que la hoja proyecta sobre la página que está debajo del borde
@@ -356,7 +372,75 @@
     n = clamp(n, 0, pages.length-1);
     if(n===i) return;
     if(Math.abs(n-i)===1){ turn(n>i ? 1 : -1); return; }
-    i = n; render();
+    jump(n);
+  }
+  // salto largo: fundido corto, cambio de lámina, aparece
+  let jumpT = 0;
+  function jump(n){
+    resetZoom(true);
+    load(n);
+    clearTimeout(jumpT);
+    if(reduceMotion){ i = n; render(); return; }
+    book.classList.add('fade');
+    jumpT = setTimeout(() => {
+      i = n; render();
+      void book.offsetWidth;
+      book.classList.remove('fade');
+    }, 180);
+  }
+
+  /* ---------- secciones ---------- */
+  let sections = [];
+  const secName = (n) => (pages[n].label || '').split(' · ')[0];
+  function buildSections(){
+    sections = [];
+    pages.forEach((pg, n) => {
+      const name = secName(n);
+      if(!name || name==='Tapa' || name==='Contratapa') return;
+      const last = sections[sections.length-1];
+      if(last && last.name === name) last.end = n;
+      else sections.push({ name, start:n, end:n });
+    });
+    const list = $('secList');
+    list.textContent = '';
+    sections.forEach((sc, k) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.innerHTML = '<span class="n"></span><span class="t"></span><span class="r"></span>';
+      b.querySelector('.n').textContent = String(k+1).padStart(2,'0');
+      b.querySelector('.t').textContent = sc.name;
+      b.querySelector('.r').textContent = sc.start===sc.end ? String(sc.start+1) : (sc.start+1) + '–' + (sc.end+1);
+      b.addEventListener('click', () => { closeSections(); goTo(sc.start); mark(); });
+      sc.btn = b;
+      li.appendChild(b); list.appendChild(li);
+    });
+    // marcas en la barra de progreso donde empieza cada sección
+    const bar = $('progress');
+    bar.querySelectorAll('.tick').forEach(t => t.remove());
+    sections.slice(1).forEach(sc => {
+      const t = document.createElement('i');
+      t.className = 'tick';
+      t.style.left = ((sc.start + 1) / pages.length * 100) + '%';
+      bar.appendChild(t);
+    });
+  }
+  const secPanel = $('sections');
+  const secOpen = () => !secPanel.hidden;
+  function openSections(){
+    if(flip) done(flip.p > 0.5);
+    sections.forEach(sc => sc.btn.parentNode.classList.toggle('cur', i>=sc.start && i<=sc.end));
+    secPanel.hidden = false;
+    $('btnSections').setAttribute('aria-expanded','true');
+    void secPanel.offsetWidth;          // fija el estado inicial y anima la entrada
+    secPanel.classList.add('show');
+    const cur = sections.find(sc => i>=sc.start && i<=sc.end);
+    (cur ? cur.btn : $('secClose')).focus({preventScroll:false});
+    mark();
+  }
+  function closeSections(){
+    secPanel.classList.remove('show');
+    $('btnSections').setAttribute('aria-expanded','false');
+    setTimeout(() => { secPanel.hidden = true; }, 200);
   }
 
   /* ---------- zoom ---------- */
@@ -495,6 +579,7 @@
 
   /* ---------- teclado + rueda ---------- */
   function onKey(e){
+    if(secOpen()){ if(e.key==='Escape') closeSections(); return; }
     if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); next(); mark(); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp'){ prev(); mark(); }
     else if(e.key==='Home'){ goTo(0); mark(); }
@@ -533,6 +618,12 @@
     $('btnNext').addEventListener('click', ()=>{ next(); mark(); });
     $('btnPrev').addEventListener('click', ()=>{ prev(); mark(); });
     $('btnZoom').addEventListener('click', ()=>toggleZoom());
+    $('btnFirst').addEventListener('click', ()=>{ goTo(0); mark(); });
+    $('btnLast').addEventListener('click', ()=>{ goTo(pages.length-1); mark(); });
+    $('btnSections').addEventListener('click', ()=> secOpen() ? closeSections() : openSections());
+    $('btnMeta').addEventListener('click', openSections);
+    $('secClose').addEventListener('click', closeSections);
+    secPanel.addEventListener('click', (e)=>{ if(e.target === secPanel) closeSections(); });
 
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointermove', onMove);
@@ -543,10 +634,7 @@
 
     let rz;
     window.addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(layout, 80); });
-    window.addEventListener('hashchange', ()=>{
-      const n = parseInt((location.hash.match(/\d+/)||[])[0],10);
-      if(n && (n-1)!==i) goTo(n-1);
-    });
+
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);

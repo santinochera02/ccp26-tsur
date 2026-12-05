@@ -66,9 +66,13 @@ Conversor viejo (un PDF por lámina, carpeta por disciplina): `tools/pdf_to_page
 ## Qué tiene el visor hoy
 - Navegación: swipe, flechas ← →, botones, toque en los bordes.
 - Zoom: pinch y doble toque (los WebP a 200 dpi se dejan leer las cotas).
-- Deep-link por página con hash `#p3`.
 - **Pliegue central:** sombra sutil al centro de cada A2 marcando la separación de las dos A3.
 - **Vuelta de página tipo revista** (ver abajo).
+- **Tapa y contratapa centradas:** al abrir/cerrar, la revista se desliza hasta quedar abierta.
+- **Botones inicio / fin** (⇤ ⇥) con salto por fundido.
+- **Secciones:** botón ☰ (o tocar el nombre de la página) abre el índice de secciones con su rango
+  de páginas; salta directo. Marcas finas en la barra de progreso donde empieza cada sección.
+- **Siempre arranca en la tapa** al abrir/refrescar (ya no se usa #pN en la URL).
 
 ---
 

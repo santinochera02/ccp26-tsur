@@ -58,9 +58,11 @@ body{
 .zoom.instant{transition:none}
 .book{
   position:absolute; left:50%; top:50%;
-  transform:translate(-50%,-50%);
+  transform:translate(calc(-50% + var(--bx, 0px)), -50%);
   perspective:3200px;
+  transition:opacity .18s ease;
 }
+.book.fade{opacity:0}
 .pg{
   position:absolute; top:0; height:100%;
   background-color:var(--paper);
@@ -195,6 +197,9 @@ body{
 }
 
 .meta{
+  appearance:none; border:0; background:transparent; color:inherit; font:inherit;
+  padding:4px 6px; border-radius:8px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
   min-width:118px;
   text-align:center;
   display:flex;flex-direction:column;gap:2px;
@@ -238,4 +243,84 @@ body{
 }
 @media (prefers-reduced-motion:reduce){
   .zoom,.progress span{transition:none}
+}
+
+/* ---------- controles extra ---------- */
+.meta:hover .label{color:var(--txt)}
+.btn-sm{width:38px;height:38px}
+.btn-sm svg{width:17px;height:17px}
+.btn svg circle{fill:currentColor}
+.btn-zoom svg circle{fill:none}
+.ctl-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+
+/* marcas de sección en la barra de progreso */
+.progress{position:relative}
+.progress .tick{
+  position:absolute; top:0; bottom:0; width:1px;
+  background:rgba(255,255,255,.38);
+}
+
+/* ---------- panel de secciones ---------- */
+.sections{
+  position:absolute; inset:0; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+  background:rgba(20,20,19,.72);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; transition:opacity .22s ease;
+}
+.sections.show{opacity:1}
+.sections[hidden]{display:none}
+.sec-panel{
+  width:min(440px, 100%);
+  max-height:100%;
+  display:flex; flex-direction:column;
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.7);
+  transform:translateY(8px); transition:transform .22s cubic-bezier(.22,.61,.36,1);
+  overflow:hidden;
+}
+.sections.show .sec-panel{transform:none}
+.sec-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 18px 12px 22px;
+  border-bottom:1px solid var(--line);
+  font-weight:500; font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+}
+.sec-close{
+  appearance:none; border:0; background:transparent; color:var(--txt-dim);
+  width:34px; height:34px; display:grid; place-items:center; cursor:pointer; border-radius:50%;
+}
+.sec-close:hover{color:var(--txt)}
+.sec-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.sec-list{
+  list-style:none; margin:0; padding:6px 0 10px;
+  overflow:auto; -webkit-overflow-scrolling:touch;
+}
+.sec-list button{
+  appearance:none; width:100%;
+  display:grid; grid-template-columns:34px 1fr auto; align-items:baseline; gap:10px;
+  padding:11px 22px;
+  border:0; background:transparent; color:var(--txt);
+  font:inherit; text-align:left; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+}
+.sec-list button:hover, .sec-list button:focus-visible{background:rgba(255,255,255,.05); outline:none}
+.sec-list .n{font-weight:500; font-size:12px; color:var(--txt-dim); letter-spacing:.04em}
+.sec-list .t{font-weight:300; font-size:17px; letter-spacing:.01em}
+.sec-list .r{font-weight:300; font-size:11px; color:var(--txt-dim); letter-spacing:.04em; white-space:nowrap}
+.sec-list .cur .n{color:var(--rgb-blue)}
+.sec-list .cur::before{
+  content:""; position:absolute; left:0; top:10px; bottom:10px; width:2px; background:var(--rgb-blue);
+}
+
+@media (max-width:420px){
+  .controls{gap:6px}
+  .btn{width:40px;height:40px}
+  .btn-sm{width:34px;height:34px}
+  .btn-zoom, .ctl-sep{display:none}       /* en el celu el zoom es con los dedos */
+  .meta{min-width:96px}
 }
