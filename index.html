@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Centro Cultural Prado · Carpeta digital · TFC 2026</title>
+  <meta name="description" content="Versión digital de la carpeta del Centro Cultural Prado. Taller Sur FADU · Nochera · Pérez · TFC 2026." />
+  <meta name="theme-color" content="#1d1d1b" />
+  <link rel="preconnect" href="" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main id="viewer" class="viewer" aria-label="Carpeta digital Centro Cultural Prado">
+
+    <!-- Página -->
+    <div class="stage" id="stage">
+      <div class="page-wrap" id="pageWrap">
+        <img id="pageImg" class="page-img" alt="" draggable="false" />
+      </div>
+      <div class="spinner" id="spinner" aria-hidden="true"></div>
+
+      <!-- Zonas de toque invisibles para pasar página -->
+      <button class="tap-zone tap-prev" id="tapPrev" aria-label="Página anterior" tabindex="-1"></button>
+      <button class="tap-zone tap-next" id="tapNext" aria-label="Página siguiente" tabindex="-1"></button>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+    <!-- Controles -->
+    <nav class="controls" aria-label="Navegación">
+      <button class="btn" id="btnPrev" aria-label="Página anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+
+      <div class="meta">
+        <span class="counter"><b id="counter">00</b><span class="sep">/</span><span id="total">00</span></span>
+        <span class="label" id="label">—</span>
+      </div>
+
+      <button class="btn btn-zoom" id="btnZoom" aria-label="Acercar / alejar" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11h6M11 8v6" class="plus"/></svg>
+      </button>
+
+      <button class="btn" id="btnNext" aria-label="Página siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+
+    <!-- Pista de uso (se oculta tras la primera interacción) -->
+    <div class="hint" id="hint">Deslizá, usá las flechas o tocá los bordes · doble toque para acercar</div>
+  </main>
+
+  <noscript>
+    <p style="color:#fff;text-align:center;padding:2rem;font-family:sans-serif">
+      Esta carpeta digital necesita JavaScript para funcionar.
+    </p>
+  </noscript>
+
+  <script src="assets/viewer.js" defer></script>
+</body>
+</html>

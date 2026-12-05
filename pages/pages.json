@@ -1,0 +1,11 @@
+{
+  "title": "Centro Cultural Prado — Carpeta digital",
+  "pages": [
+    { "file": "01-tapa.svg",         "label": "Tapa" },
+    { "file": "02-estructuras.svg",  "label": "Estructuras" },
+    { "file": "03-construccion.svg", "label": "Construcción" },
+    { "file": "04-electrica.svg",    "label": "Eléctrica" },
+    { "file": "05-luminico.svg",     "label": "Lumínico" },
+    { "file": "06-contratapa.svg",   "label": "Contratapa" }
+  ]
+}
