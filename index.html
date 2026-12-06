@@ -78,6 +78,31 @@ a{color:inherit; text-decoration:none}
 
 /* ---------- secciones ---------- */
 section{position:relative}
+
+/* ---------- cuadrícula de fondo ----------
+   Celdas cuadradas alineadas a las 12 columnas (4 en celu), fija mientras el
+   contenido corre por encima. Cada sección define el color de las líneas (--gl)
+   y de los puntos en los cruces (--dot): negra sobre blanco, blanca sobre oscuro,
+   azul en láminas. */
+:root{--cell:calc((100vw - 2 * var(--pad)) / 12)}
+@media (max-width:760px){ :root{--cell:calc((100vw - 2 * var(--pad)) / 4)} .gridbg:not(.hero-grid){--dot:rgba(0,0,255,.45)} .gridbg.dark{--dot:rgba(110,130,255,.6)} }
+.gridbg{
+  --gl:rgba(29,29,27,.10); --dot:rgba(0,0,255,.75);
+  background-image:
+    radial-gradient(circle, var(--dot) 0 1.7px, transparent 2.3px),
+    linear-gradient(90deg, var(--gl) 1px, transparent 1px),
+    linear-gradient(180deg, var(--gl) 1px, transparent 1px);
+  background-size:var(--cell) var(--cell);
+  background-position:
+    calc(var(--pad) - var(--cell) / 2) calc(var(--cell) / -2),
+    var(--pad) 0, var(--pad) 0;
+  background-attachment:fixed;
+}
+.gridbg.dark{--gl:rgba(255,255,255,.10); --dot:rgba(110,130,255,.95)}
+.gridbg.blue{--gl:rgba(0,0,255,.16); --dot:rgba(0,0,255,.9)}
+.hero-grid{position:absolute; inset:0; z-index:2; pointer-events:none;
+  --gl:rgba(255,255,255,.26); --dot:rgba(255,255,255,.95);
+  opacity:0; animation:fade 1.8s .3s forwards}
 .wrap{padding:clamp(72px,11vw,160px) var(--pad)}
 .shead{display:grid; grid-template-columns:repeat(12,1fr); gap:20px; align-items:end; margin-bottom:clamp(36px,6vw,80px)}
 .folio{grid-column:span 2; font-size:13px; font-weight:500; letter-spacing:.02em; color:var(--blue)}
@@ -114,7 +139,7 @@ section{position:relative}
   .fig:nth-child(odd){border-right:1px solid var(--line)} .fig:nth-child(even){padding-left:18px} }
 
 /* ---------- imágenes ---------- */
-.imgs{background:var(--ink); color:#fff}
+.imgs{background-color:var(--ink); color:#fff}
 .imgs .shead p{color:rgba(255,255,255,.55)}
 .gal{display:grid; grid-template-columns:repeat(12,1fr); gap:clamp(10px,1.4vw,20px)}
 .ph{position:relative; overflow:hidden; cursor:zoom-in; background:#111; margin:0}
@@ -136,7 +161,7 @@ section{position:relative}
 @media (max-width:860px){ .quote p,.quote span{grid-column:1/-1} }
 
 /* ---------- láminas A3 ---------- */
-.lams{background:var(--bone)}
+.lams{background-color:var(--bone)}
 .wall{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(18px,2.6vw,40px)}
 .lam{cursor:zoom-in}
 .lam .fr{position:relative; background:#fff; aspect-ratio:420/297; overflow:hidden;
@@ -168,7 +193,7 @@ section{position:relative}
 @media (max-width:860px){ .prog{grid-template-columns:1fr} }
 
 /* ---------- carpeta ---------- */
-.folder{background:var(--ink); color:#fff; overflow:hidden}
+.folder{background-color:var(--ink); color:#fff; overflow:hidden}
 .folder .wrap{display:grid; grid-template-columns:5fr 7fr; gap:clamp(32px,5vw,80px); align-items:center; min-height:100svh}
 .folder h2{margin:0; font-weight:500; letter-spacing:-.06em; line-height:.84; font-size:clamp(64px,11vw,190px)}
 .folder .folio{display:block; margin-bottom:22px}
@@ -205,7 +230,7 @@ section{position:relative}
 @media (max-width:960px){ .folder .wrap{grid-template-columns:1fr} }
 
 /* ---------- pie ---------- */
-.foot{background:var(--ink); color:#fff; border-top:1px solid var(--line-d)}
+.foot{background-color:var(--ink); color:#fff; border-top:1px solid var(--line-d)}
 .foot .wrap{padding-top:64px; padding-bottom:36px}
 .credits{display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:13px; line-height:1.7; color:rgba(255,255,255,.72)}
 .credits h4{margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:500; color:#fff}
@@ -256,6 +281,7 @@ section{position:relative}
 <!-- ======================= PORTADA ======================= -->
 <section class="hero" id="inicio">
   <div class="bg" id="heroBg"></div>
+  <div class="hero-grid gridbg" aria-hidden="true"></div>
   <div class="hero-in">
     <div>
       <p class="kicker">Trabajo Final de Carrera · Taller SUR · 2026</p>
@@ -271,7 +297,7 @@ section{position:relative}
 </section>
 
 <!-- ======================= PROYECTO ======================= -->
-<section id="proyecto">
+<section class="gridbg" id="proyecto">
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.01</span>
@@ -312,7 +338,7 @@ section{position:relative}
 </section>
 
 <!-- ======================= IMÁGENES ======================= -->
-<section class="imgs" id="imagenes">
+<section class="imgs gridbg dark" id="imagenes">
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.02</span>
@@ -331,7 +357,7 @@ section{position:relative}
 </section>
 
 <!-- ======================= LÁMINAS ======================= -->
-<section class="lams" id="laminas">
+<section class="lams gridbg blue" id="laminas">
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.03</span>
@@ -343,7 +369,7 @@ section{position:relative}
 </section>
 
 <!-- ======================= PROGRAMA ======================= -->
-<section id="programa">
+<section class="gridbg" id="programa">
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.04</span>
@@ -388,7 +414,7 @@ section{position:relative}
 </section>
 
 <!-- ======================= CARPETA ======================= -->
-<section class="folder" id="carpeta">
+<section class="folder gridbg dark" id="carpeta">
   <div class="wrap">
     <div>
       <span class="folio rv">.05</span>
@@ -409,7 +435,7 @@ section{position:relative}
   </div>
 </section>
 
-<footer class="foot">
+<footer class="foot gridbg dark">
   <div class="wrap">
     <div class="credits">
       <div><h4>Autores</h4>Santiago Nochera<br/>Florencia Pérez</div>
