@@ -208,18 +208,12 @@ section{position:relative}
 .pin{position:absolute; top:-7px; left:50%; width:7px; height:7px; border-radius:50%; background:var(--ink); transform:translateX(-50%); z-index:2}
 @media (max-width:860px){ .wall{grid-template-columns:1fr} }
 
-/* ---------- libro 3D a mitad de página ---------- */
-.libro-sec{background-color:#151514; color:#fff; overflow:hidden}
-.libro-sec .lw{min-height:100svh; display:grid; grid-template-rows:auto 1fr auto; padding:clamp(64px,8vw,110px) var(--pad) clamp(40px,5vw,64px)}
-.libro-sec .lt{display:flex; justify-content:space-between; align-items:end; gap:20px}
-.libro-sec .lt span{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5)}
-.libro-sec .lt b{font-weight:500; font-size:clamp(26px,3.2vw,46px); letter-spacing:-.04em; line-height:1}
-.libro-sec .lt b sup{font-size:.4em; margin-left:.1em; letter-spacing:.02em}
-.libro-sec .bk{min-height:clamp(380px, 66svh, 700px); --H:min(58svh, 112vw, 600px)}
-.libro-sec .lbot{display:flex; flex-direction:column; align-items:center; gap:16px}
-.libro-sec .lbot p{margin:0; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.42)}
-.libro-sec .big-cta{box-shadow:0 0 12px rgba(40,60,255,.7), 0 0 30px rgba(40,60,255,.3); border:0; cursor:pointer; font-family:inherit}
-
+/* ---------- libro chiquito flotante (fijo, arriba a la derecha) ---------- */
+.minibook{position:fixed; z-index:45; top:74px; right:calc(var(--pad) - 6px); width:120px; height:170px; --H:118px;
+  transition:opacity .45s, transform .45s var(--ease)}
+.minibook.away{opacity:0; transform:translateY(-10px) scale(.9); pointer-events:none}
+.minibook .floor{opacity:.7}
+@media (max-width:760px){ .minibook{top:64px; right:6px; width:86px; height:124px; --H:84px} }
 /* ---------- programa ---------- */
 .prog{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,3vw,56px)}
 .prog h3{margin:0 0 18px; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500;
@@ -308,6 +302,7 @@ section{position:relative}
 </head>
 <body>
 <div class="readbar" id="readbar"></div>
+<div class="minibook" id="minibook" role="button" aria-label="Ir a la carpeta" title="La carpeta · tocá para ir"></div>
 
 <header class="top" id="top">
   <a class="brand" href="#inicio" aria-label="Centro Cultural Prado · inicio"><span class="tfc">TFC</span></a>
@@ -405,19 +400,6 @@ section{position:relative}
       <p class="rv d2">Las seis láminas A3 presentadas en la entrega final. Tocá una para verla grande y acercarte.</p>
     </div>
     <div class="wall" id="wall"></div>
-  </div>
-</section>
-
-<!-- ======================= LIBRO (carpeta en 3D, flotando) ======================= -->
-<section class="libro-sec dark" id="libro">
-  <div class="lw">
-    <div class="lt rv"><b>La carpeta<sup>168 págs.</sup></b><span>Arrastrá para girarla</span></div>
-    <div class="bk" id="libroBk" aria-label="Carpeta en 3D"></div>
-    <div class="lbot rv">
-      <button class="big-cta" id="libroGo">ENTRAR A LA CARPETA
-        <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
-      <p>Doble clic para abrirla acá</p>
-    </div>
   </div>
 </section>
 
@@ -744,13 +726,12 @@ section{position:relative}
   const A3SET = A3.map(([t], n) => [`inicio/a3/a3-${String(n+1).padStart(2,'0')}.webp`, t]);
   $$('.lam').forEach(f => f.addEventListener('click', () => open(A3SET, +f.dataset.n)));
 
-  /* ---------- libro 3D: gira solo; "Entrar" lo abre y pasa a la carpeta ---------- */
-  if(window.Libro3D){
-    const lib = Libro3D($('#libroBk'), { spin: .16, float: true });
-    $('#libroGo').addEventListener('click', () => {
-      lib.setSpin(0); lib.setOpen(true);
-      setTimeout(() => { location.href = 'carpeta.html?ir=2'; }, 1500);
-    });
+  /* ---------- libro chiquito: gira solo, se rota arrastrando, al tocarlo baja a la Carpeta ---------- */
+  const mini = $('#minibook');
+  if(window.Libro3D && mini){
+    Libro3D(mini, { spin: .35, float: true, dbl: false, onTap: () => $('#carpeta').scrollIntoView({behavior:'smooth'}) });
+    // se esconde cuando la sección Carpeta (o el pie) ya está en pantalla
+    new IntersectionObserver(es => mini.classList.toggle('away', es[0].isIntersecting), {threshold:.25}).observe($('#carpeta'));
   }
 
   onScroll();

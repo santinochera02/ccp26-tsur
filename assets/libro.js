@@ -21,7 +21,7 @@
   </div></div>`;
 
   window.Libro3D = function(root, opts){
-    opts = Object.assign({ spin: 0, float: false, rest: { ry: 34, rx: 9 }, onToggle: null }, opts || {});
+    opts = Object.assign({ spin: 0, float: false, dbl: true, rest: { ry: 34, rx: 9 }, onToggle: null, onTap: null }, opts || {});
     root.classList.add('bk3d');
     root.innerHTML = TPL;
     const pivot = root.querySelector('.pivot'), book = root.querySelector('.book'), cover = root.querySelector('.cover');
@@ -59,9 +59,10 @@
       tgt.ry = drag.ry + dx * 0.45;
       if(!drag.touch) tgt.rx = Math.max(-35, Math.min(45, drag.rx - dy * 0.25));
     });
-    const up = () => { if(!drag) return; drag = null; root.classList.remove('drag'); };
-    root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
-    root.addEventListener('dblclick', () => setOpen(!open));
+    const up = () => { if(!drag) return; const tap = !drag.moved; drag = null; root.classList.remove('drag'); if(tap && opts.onTap) opts.onTap(); };
+    root.addEventListener('pointerup', up);
+    root.addEventListener('pointercancel', () => { drag = null; root.classList.remove('drag'); });
+    if(opts.dbl) root.addEventListener('dblclick', () => setOpen(!open));
 
     function frame(now){
       const dt = Math.min(48, now - last) / 16.67; last = now;
@@ -74,7 +75,7 @@
       cur.op += (tgt.op - cur.op) * (1 - Math.pow(1 - .07, dt));
       const o = cur.op, e = o < .5 ? 4*o*o*o : 1 - Math.pow(-2*o + 2, 3) / 2;
       const W = book.clientWidth, shift = W / 2 * e;
-      const fy = opts.float ? Math.sin((now - t0) / 1400) * 10 * (1 - e) : 0;
+      const fy = opts.float ? Math.sin((now - t0) / 1400) * Math.min(10, book.clientHeight * .05) * (1 - e) : 0;
       // abierto ocupa el doble de ancho: en pantallas angostas se achica para entrar entero
       const fit = Math.min(1, root.clientWidth * .94 / (2 * W)), sc = 1 + (fit - 1) * e;
       pivot.style.transform = `translateY(${fy.toFixed(2)}px) scale(${sc.toFixed(4)})`;
