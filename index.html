@@ -60,12 +60,6 @@ a{color:inherit; text-decoration:none}
 @keyframes heroIn{to{transform:scale(1)}}
 .hero::after{content:""; position:absolute; inset:0;
   background:linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%)}
-.grid-lines{position:absolute; inset:0; z-index:2; pointer-events:none; display:grid;
-  grid-template-columns:repeat(12,1fr); padding:0 var(--pad)}
-.grid-lines i{border-left:1px solid rgba(255,255,255,.16); transform:scaleY(0); transform-origin:top;
-  animation:lineIn 1.6s var(--ease) forwards}
-.grid-lines i:last-child{border-right:1px solid rgba(255,255,255,.16)}
-@keyframes lineIn{to{transform:scaleY(1)}}
 .hero-in{position:absolute; inset:auto 0 0 0; z-index:3; padding:0 var(--pad) clamp(22px,4vw,48px);
   display:grid; grid-template-columns:1fr auto; align-items:end; gap:24px}
 .kicker{font-size:12px; font-weight:400; letter-spacing:.18em; text-transform:uppercase; opacity:.85; margin:0 0 18px}
@@ -80,8 +74,7 @@ a{color:inherit; text-decoration:none}
 .scroll-cue{position:absolute; z-index:3; left:50%; bottom:18px; width:1px; height:46px; background:rgba(255,255,255,.25); overflow:hidden}
 .scroll-cue::after{content:""; position:absolute; left:0; top:-46px; width:1px; height:46px; background:#fff; animation:cue 2.2s 1.4s infinite var(--ease)}
 @keyframes cue{to{top:46px}}
-@media (max-width:760px){ .title{font-size:clamp(40px,12.5vw,90px)} .hero-in{grid-template-columns:1fr} .hero-meta{text-align:left} .scroll-cue{display:none}
-  .grid-lines{grid-template-columns:repeat(4,1fr)} .grid-lines i:nth-child(n+5){display:none} }
+@media (max-width:760px){ .title{font-size:clamp(40px,12.5vw,90px)} .hero-in{grid-template-columns:1fr} .hero-meta{text-align:left} .scroll-cue{display:none} }
 
 /* ---------- secciones ---------- */
 section{position:relative}
@@ -241,7 +234,7 @@ section{position:relative}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important; transition:none !important}
-  .rv{opacity:1; transform:none} .title .ln span{transform:none} .grid-lines i{transform:none} .hero-meta{opacity:1}
+  .rv{opacity:1; transform:none} .title .ln span{transform:none} .hero-meta{opacity:1}
 }
 </style>
 </head>
@@ -263,11 +256,6 @@ section{position:relative}
 <!-- ======================= PORTADA ======================= -->
 <section class="hero" id="inicio">
   <div class="bg" id="heroBg"></div>
-  <div class="grid-lines" aria-hidden="true">
-    <i style="animation-delay:.05s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.2s"></i>
-    <i style="animation-delay:.25s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.4s"></i>
-    <i style="animation-delay:.45s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.55s"></i><i style="animation-delay:.6s"></i>
-  </div>
   <div class="hero-in">
     <div>
       <p class="kicker">Trabajo Final de Carrera · Taller SUR · 2026</p>
