@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Carpeta · libro 3D (prueba) · CCP—26</title>
+<style>
+:root{
+  --ink:#1d1d1b; --blue:#0000ff; --paper:#fbfaf7;
+  --ui:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  /* medidas del libro: A3 vertical, lomo proporcional a 168 páginas */
+  --H:min(68vh, 125vw, 720px); --W:calc(var(--H) * 297 / 420); --T:calc(var(--W) * .075);
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%; overflow:hidden; background:#151514; color:#fff; font-family:var(--ui); font-weight:300;
+  -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none}
+body{
+  background-color:#151514;
+  background-image:linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(180deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:calc((100vw - 80px) / 12) calc((100vw - 80px) / 12); background-position:40px 0;
+}
+a{color:inherit; text-decoration:none}
+
+/* escena */
+.stage{position:fixed; inset:0; perspective:calc(var(--H) * 3.2); perspective-origin:50% 42%; cursor:grab; touch-action:none}
+.stage.drag{cursor:grabbing}
+.pivot{position:absolute; left:50%; top:47%; width:var(--W); height:var(--H); margin:calc(var(--H) / -2) 0 0 calc(var(--W) / -2);
+  transform-style:preserve-3d}
+.book{position:absolute; inset:0; transform-style:preserve-3d}
+.face{position:absolute; left:0; top:0; backface-visibility:hidden; -webkit-backface-visibility:hidden}
+
+/* caras del bloque */
+.back{width:var(--W); height:var(--H); background:#fff center/cover no-repeat;
+  transform:translateZ(calc(var(--T) / -2)) rotateY(180deg)}
+.spine{width:var(--T); height:var(--H); background:#fff; color:var(--ink);
+  transform:translateX(calc(var(--T) / -2)) rotateY(-90deg);
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:calc(var(--T) * .55) 0;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.spine .t{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .62); letter-spacing:-.03em; white-space:nowrap; line-height:1}
+.spine .a{writing-mode:vertical-rl; font-size:calc(var(--T) * .2); letter-spacing:.02em; line-height:1.25; color:#444; text-align:left}
+.spine .m{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .3); letter-spacing:-.02em; white-space:nowrap}
+.spine .m sup{font-size:.45em; font-weight:500; margin-top:.15em}
+.spine .lg{width:calc(var(--T) * .5); height:calc(var(--T) * .5); border-radius:50%; background:var(--ink); color:#fff;
+  display:grid; place-items:center; font-weight:600; font-size:calc(var(--T) * .14); letter-spacing:.02em}
+.spine::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(0,0,0,.10), transparent 22%, transparent 78%, rgba(0,0,0,.14))}
+/* cantos de las hojas */
+.edge-r,.edge-t,.edge-b{background:#efede7}
+.edge-r{width:var(--T); height:var(--H); left:calc(var(--W) - var(--T) / 2); transform:rotateY(90deg);
+  background:repeating-linear-gradient(90deg, #f6f5f1 0 1px, #dcdad3 1px 2px)}
+.edge-t{width:var(--W); height:var(--T); top:calc(var(--T) / -2); transform:rotateX(90deg);
+  background:repeating-linear-gradient(180deg, #f6f5f1 0 1px, #dcdad3 1px 2px)}
+.edge-b{width:var(--W); height:var(--T); top:calc(var(--H) - var(--T) / 2); transform:rotateX(-90deg);
+  background:repeating-linear-gradient(180deg, #f6f5f1 0 1px, #d6d4cd 1px 2px)}
+
+/* primera hoja (debajo de la tapa) */
+.first{width:var(--W); height:var(--H); background:#fff 100% 0/200% 100% no-repeat;
+  transform:translateZ(calc(var(--T) / 2 - 1px))}
+.first::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 9%)}
+
+/* tapa con bisagra en el lomo */
+.cover{position:absolute; inset:0; transform-style:preserve-3d; transform-origin:0 50%;
+  transform:translateZ(calc(var(--T) / 2)) rotateY(var(--open, 0deg))}
+.cover .f{width:var(--W); height:var(--H); background:#fff center/cover no-repeat}
+.cover .f::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg, rgba(0,0,0,.16) 0, rgba(0,0,0,0) 2.2%, rgba(255,255,255,0) 60%, rgba(255,255,255,.08));
+  opacity:var(--gloss, 1)}
+.cover .in{width:var(--W); height:var(--H); background:#fff 0 0/200% 100% no-repeat; transform:rotateY(180deg)}
+.cover .in::after{content:""; position:absolute; inset:0; background:linear-gradient(270deg, rgba(0,0,0,.18), rgba(0,0,0,0) 9%)}
+.shade{position:absolute; inset:0; pointer-events:none; background:#000; opacity:0}
+
+/* sombra en el piso */
+.floor{position:fixed; left:50%; top:50%; width:calc(var(--W) * 1.5); height:calc(var(--H) * .16);
+  margin-left:calc(var(--W) * -.75); margin-top:calc(var(--H) * .5 + 10px);
+  background:radial-gradient(closest-side, rgba(0,0,0,.6), transparent); filter:blur(8px); pointer-events:none}
+
+/* interfaz */
+.ui{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; gap:10px; padding:22px; z-index:5}
+.ui button,.ui a{appearance:none; font:inherit; font-size:12.5px; letter-spacing:.08em; font-weight:500; color:#fff; cursor:pointer;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:11px 18px;
+  transition:background .25s, border-color .25s}
+.ui button:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3)}
+.ui .go{background:var(--blue); border-color:var(--blue); box-shadow:0 0 10px rgba(40,60,255,.7), 0 0 26px rgba(40,60,255,.35)}
+.hint{position:fixed; top:22px; left:0; right:0; text-align:center; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.45)}
+</style>
+</head>
+<body>
+<p class="hint">Arrastrá para girar · doble clic o “Abrir” para abrir la tapa</p>
+
+<div class="floor" id="floor"></div>
+<div class="stage" id="stage">
+  <div class="pivot"><div class="book" id="book">
+    <div class="face back" style="background-image:url(pages/hi/168.webp)"></div>
+    <div class="face spine">
+      <span class="lg">TFC</span>
+      <span class="t">centro cultural prado</span>
+      <span class="a">santiago nochera<br/>florencia pérez</span>
+      <span class="m">CCP—26<sup>TFC</sup></span>
+    </div>
+    <div class="face edge-r"></div>
+    <div class="face edge-t"></div>
+    <div class="face edge-b"></div>
+    <div class="face first" style="background-image:url(pages/lo/002.webp)"></div>
+    <div class="cover" id="cover">
+      <div class="face f" style="background-image:url(pages/hi/001.webp)"><div class="shade" id="shF"></div></div>
+      <div class="face in" style="background-image:url(pages/lo/002.webp)"><div class="shade" id="shI"></div></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="ui">
+  <button id="btnOpen">ABRIR</button>
+  <button id="btnReset">GIRAR</button>
+  <a class="go" href="carpeta.html">ENTRAR A LA CARPETA →</a>
+</div>
+
+<script>
+(() => {
+  const book = document.getElementById('book'), cover = document.getElementById('cover'), stage = document.getElementById('stage');
+  const floor = document.getElementById('floor'), shF = document.getElementById('shF'), shI = document.getElementById('shI');
+  const btnOpen = document.getElementById('btnOpen');
+
+  // pose: giro horizontal (ry), inclinación (rx), apertura de tapa (op 0…1), corrimiento al abrir
+  const REST = { ry: 34, rx: 9 };
+  const cur = { ry: -60, rx: 18, op: 0 }, tgt = { ry: REST.ry, rx: REST.rx, op: 0 };
+  let vel = 0, drag = null, open = false, last = performance.now();
+
+  const W = () => book.clientWidth;
+  function setOpen(v){
+    open = v; tgt.op = v ? 1 : 0;
+    if(v){ tgt.ry = 0; tgt.rx = 14; } else { tgt.ry = REST.ry; tgt.rx = REST.rx; }
+    btnOpen.textContent = v ? 'CERRAR' : 'ABRIR';
+  }
+  btnOpen.onclick = () => setOpen(!open);
+  document.getElementById('btnReset').onclick = () => { if(open) setOpen(false); tgt.ry = REST.ry - 360; cur.ry = cur.ry; };
+  stage.addEventListener('dblclick', () => setOpen(!open));
+
+  // arrastrar para girar (con inercia)
+  stage.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, ry: tgt.ry, rx: tgt.rx, t: performance.now(), lx: e.clientX };
+    stage.classList.add('drag'); try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    vel = 0;
+  });
+  stage.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    vel = (e.clientX - drag.lx) / dt * 0.45 * 16;     // grados por cuadro
+    drag.t = now; drag.lx = e.clientX;
+    tgt.ry = drag.ry + (e.clientX - drag.x) * 0.45;
+    tgt.rx = Math.max(-35, Math.min(45, drag.rx - (e.clientY - drag.y) * 0.25));
+  });
+  const up = () => { if(!drag) return; drag = null; stage.classList.remove('drag'); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+
+  function frame(now){
+    const dt = Math.min(48, now - last) / 16.67; last = now;
+    if(!drag && Math.abs(vel) > .02){ tgt.ry += vel * dt; vel *= Math.pow(.93, dt); }
+    const k = 1 - Math.pow(1 - .12, dt);
+    cur.ry += (tgt.ry - cur.ry) * k; cur.rx += (tgt.rx - cur.rx) * k;
+    cur.op += (tgt.op - cur.op) * (1 - Math.pow(1 - .075, dt));
+    // curva de apertura suave
+    const o = cur.op, e = o < .5 ? 4*o*o*o : 1 - Math.pow(-2*o + 2, 3) / 2;
+    const shift = W() / 2 * e;                         // al abrir, la doble página queda centrada
+    book.style.transform = `translateX(${shift}px) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg)`;
+    cover.style.setProperty('--open', (-178 * e) + 'deg');
+    // sombreado según el ángulo de la tapa respecto de la luz (de frente)
+    const a = (cur.ry - 178 * e) * Math.PI / 180;
+    shF.style.opacity = (Math.max(0, 1 - Math.cos(a)) * .35).toFixed(3);
+    shI.style.opacity = (Math.max(0, 1 + Math.cos(a)) * .22).toFixed(3);
+    floor.style.transform = `translateX(${shift * .6}px) scaleX(${(1 + e * .9).toFixed(3)})`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); setOpen(!open); } });
+})();
+</script>
+</body>
+</html>

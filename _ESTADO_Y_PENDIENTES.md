@@ -1,6 +1,6 @@
 # Carpeta digital CCP — ESTADO y PENDIENTES
 
-> Nota de traspaso (no es parte del sitio). Última actualización: **2026-12-05**.
+> Nota de traspaso (no es parte del sitio). Última actualización: **2026-12-06** (ver sección al final).
 > Para retomar desde otra cuenta/sesión: leé esto primero. Todo lo del proyecto
 > está en esta carpeta.
 
@@ -98,6 +98,36 @@ página derecha y la corrés a la izquierda"*.
 - **DPI final:** 200 dpi está bien (equilibrio peso/nitidez); 300 = más nítido pero ~el doble de peso.
 - **Láminas enteras vs partidas:** definir qué va entero (caratula, axo) cuando se arme lo de A3.
 - **Orden de disciplinas** para la carpeta completa.
+
+## Actualización 06/12 (todo PUBLICADO; último commit "Programa: fuera la Sala de tableros")
+**Inicio (`index.html`)**
+- Fondo en grilla cuadrada muy suave (12 columnas del ancho de contenido; 4 en celu).
+- **Encabezado** en un solo renglón: círculo **TFC azul con aura** · **tira LED** · botón CARPETA
+  (sin los links Proyecto/Imágenes/Láminas/Programa: la página se recorre con scroll).
+  Velo translúcido que se desvanece hacia abajo; sobre secciones oscuras se vuelve oscuro.
+- **Tira LED** "CCP — 26 TFC" corriendo hacia la derecha: es UNA imagen repetida
+  (`assets/led/ccp26-a.png` sobre foto/oscuro, `ccp26-b.png` sobre blanco), animada con
+  `background-position`. Se regenera con `python tools/led_tile.py`.
+  Historia: máscaras CSS (no salía en iPhone) → texto con puntos (Safari tardaba ~5 min) → imagen.
+  **Falta confirmar que ya se ve en el iPhone de Santiago** (si no, pedir versión de iOS).
+- Todo "CCP—26" lleva el superíndice **TFC** (`sup.tm`), como en el logo.
+- Créditos: autores más grandes; asesores con "Arq. Alejandro Cristini" antes de "Ing. Santiago García".
+- **Libro 3D chiquito flotante** arriba a la derecha (gira, se rota arrastrando, al tocarlo baja a #carpeta).
+- Programa: se quitó "24 · Sala de tableros" del subsuelo.
+
+**Carpeta (`carpeta.html`)**
+- Se entra y se sale por un **libro 3D de tapa dura**: cerrado girando → "ENTRAR A LA CARPETA" lo abre
+  y pasa al visor; en la contratapa, "CERRAR LA CARPETA" lo cierra. Con `?ir=N` se saltea el libro.
+- Componente: `assets/libro.js` (`Libro3D(el, opts)`) + `assets/libro.css`.
+  **Clases con prefijo `bk-`** (sin él, `.spine/.book` de styles.css aplanaban el 3D).
+
+**Archivos sueltos (no se publican, ver `.vercelignore`)**
+- `logo-led/`: PNG del logo CCP26 TFC neón (transparente y fondo negro, 4972 × 1792).
+- `libro.html`: primera prueba del libro 3D (referencia).
+
+**Descartado / decidido**
+- Sistema LED grande ("mescolanza") → se volvió a la tira sutil.
+- Flipbook externo (Issuu, Heyzine…) o efecto de hoja: evaluado 06/12, **se deja como está**.
 
 ## Qué NO hacer
 - **No partir los PDF** en dos imágenes (rechazado).
