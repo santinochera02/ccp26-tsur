@@ -64,19 +64,18 @@ a{color:inherit; text-decoration:none}
 @media (max-width:760px){ .nav a:not(.cta){display:none} }
 
 /* ---------- tira LED: "CCP — 26" corriendo hacia la derecha ---------- */
-.led{order:3; flex:0 0 calc(100% + 2 * var(--pad)); height:30px; margin:12px calc(-1 * var(--pad)) -8px; position:relative; overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.led{order:3; flex:0 0 calc(100% + 2 * var(--pad)); height:30px; margin:12px calc(-1 * var(--pad)) -8px; position:relative; overflow:hidden}
 .top.solid .led{margin-top:8px; margin-bottom:-4px}
-.led-dots{position:absolute; inset:0; display:flex; align-items:center;
-  -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px;
-          mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px}
-.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun 60s linear infinite}
-.led-track span{font-weight:700; font-size:24px; letter-spacing:.02em; line-height:1; padding-right:1.6em;
-  color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
+/* la máscara de puntos va en cada letra (no en el contenedor que se mueve): así anda en Safari / iPhone */
+.led-dots{position:absolute; inset:0; display:flex; align-items:center}
+.led-track{display:flex; white-space:nowrap; -webkit-transform:translate3d(0,0,0); animation:ledrun 60s linear infinite}
+.led-track span{flex:none; font-weight:700; font-size:24px; letter-spacing:.02em; line-height:1.2; padding-right:1.6em;
+  color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7);
+  -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px; -webkit-mask-repeat:repeat;
+          mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px;         mask-repeat:repeat}
 .led-track span sup{font-size:.5em; vertical-align:.95em; margin-left:.08em; font-weight:500}
 .top.solid .led-track span{color:#0000ff; text-shadow:0 0 5px rgba(0,0,255,.55), 0 0 12px rgba(0,0,255,.3)}
-@keyframes ledrun{from{transform:translateX(-50%)} to{transform:translateX(0)}}
+@keyframes ledrun{from{-webkit-transform:translate3d(-50%,0,0); transform:translate3d(-50%,0,0)} to{-webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0)}}
 @media (max-width:760px){ .led{height:24px} .led-track span{font-size:18px} .led-track{animation-duration:46s} }
 /* "TFC" volado, como en el logo LED, en cada CCP—26 */
 sup.tm{font-size:.3em; position:relative; top:-1.75em; vertical-align:baseline; margin-left:.14em; letter-spacing:.02em; font-weight:500}
