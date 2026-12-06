@@ -34,8 +34,18 @@ a{color:inherit; text-decoration:none}
 .top{position:fixed; inset:0 0 auto 0; z-index:50; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
   padding:16px var(--pad); color:#fff; transition:background .35s, color .35s, padding .35s, border-color .35s;
   border-bottom:1px solid transparent}
-.top.solid{background:rgba(255,255,255,.86); color:var(--ink); padding-top:10px; padding-bottom:10px;
-  backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); border-color:var(--line)}
+.top.solid{color:var(--ink); padding-top:10px; padding-bottom:10px}
+/* fondo del encabezado: velo translúcido que se desvanece hacia abajo (sin corte duro);
+   el contenido pasa por detrás y se sigue viendo. Sobre secciones oscuras, velo oscuro. */
+.top::before{content:""; position:absolute; inset:0 0 -34px 0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .45s, background .45s;
+  background:linear-gradient(180deg, rgba(255,255,255,.80) 0%, rgba(255,255,255,.55) 55%, rgba(255,255,255,0) 100%);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent); mask-image:linear-gradient(180deg,#000 45%,transparent)}
+.top.solid::before{opacity:1}
+.top.solid.ondark{color:#fff}
+.top.solid.ondark::before{background:linear-gradient(180deg, rgba(20,20,19,.78) 0%, rgba(20,20,19,.5) 55%, rgba(20,20,19,0) 100%)}
+.top.solid.ondark .tfc{background:#fff; color:var(--ink)}
+.top.solid.ondark .led-track span{color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
 .brand{display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; letter-spacing:-.01em}
 .tfc{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
   font-size:10.5px; font-weight:600; letter-spacing:.02em; transition:background .35s}
@@ -252,6 +262,7 @@ section{position:relative}
 .foot{background-color:var(--ink); color:#fff; border-top:1px solid var(--line-d)}
 .foot .wrap{padding-top:64px; padding-bottom:36px}
 .credits{display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:13px; line-height:1.7; color:rgba(255,255,255,.72)}
+.credits .aut{font-size:17px; line-height:1.55; color:#fff; font-weight:400; letter-spacing:-.01em}
 .credits h4{margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:500; color:#fff}
 .wordmark{margin:clamp(48px,8vw,110px) 0 0; font-weight:500; letter-spacing:-.07em; line-height:.78; font-size:clamp(70px,20.5vw,360px);
   color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.35); white-space:nowrap}
@@ -458,9 +469,9 @@ section{position:relative}
 <footer class="foot gridbg dark">
   <div class="wrap">
     <div class="credits">
-      <div><h4>Autores</h4>Santiago Nochera<br/>Florencia Pérez</div>
+      <div class="aut"><h4>Autores</h4>Santiago Nochera<br/>Florencia Pérez</div>
       <div><h4>Equipo docente</h4>Pablo Frontini<br/>Rodolfo Martínez<br/>Lucía Ifrán<br/>Juan Viñar<br/>Gustavo Fuentes<br/>Leonardo Papa</div>
-      <div><h4>Asesores</h4>Arq. Germán Gil<br/>Arq. T.I.S. Christian Taurisano<br/>Arq. Darío Vega<br/>Ing. José Tokman<br/>Arq. Macarena Risso<br/>Arq. Patricia Hidalgo<br/>Ing. Santiago García</div>
+      <div><h4>Asesores</h4>Arq. Germán Gil<br/>Arq. T.I.S. Christian Taurisano<br/>Arq. Darío Vega<br/>Ing. José Tokman<br/>Arq. Macarena Risso<br/>Arq. Patricia Hidalgo<br/>Arq. Alejandro Cristini<br/>Ing. Santiago García</div>
       <div><h4>Taller SUR</h4>Trabajo Final de Carrera<br/>Facultad de Arquitectura, Diseño y Urbanismo<br/>Universidad de la República<br/>Montevideo · 2026</div>
     </div>
     <div class="wordmark" aria-hidden="true">CCP—26<sup class="tm">TFC</sup></div>
@@ -518,10 +529,12 @@ section{position:relative}
     `<a href="carpeta.html?ir=${p}"><b>${String(n+1).padStart(2,'0')}</b>${t}</a>`));
 
   /* ---------- cabecera + barra de lectura ---------- */
-  const top = $('#top'), bar = $('#readbar'), heroBg = $('#heroBg');
+  const top = $('#top'), bar = $('#readbar'), heroBg = $('#heroBg'), darks = $$('.dark');
   function onScroll(){
     const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
     top.classList.toggle('solid', y > innerHeight - 80);
+    const hy = top.offsetHeight * .6;
+    top.classList.toggle('ondark', darks.some(d => { const r = d.getBoundingClientRect(); return r.top < hy && r.bottom > hy; }));
     bar.style.transform = `scaleX(${h > 0 ? y/h : 0})`;
     if(y < innerHeight) heroBg.style.translate = `0 ${y*0.28}px`;
     parallax();
