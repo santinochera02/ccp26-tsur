@@ -184,7 +184,8 @@
   function buildLeaf(dir, to){
     leaf.textContent = '';
     const w = W/2;
-    const N = W > 900 ? 24 : 14;
+    // una sola pieza: con franjas se veían las uniones (facetado). La curva la da la luz (draw).
+    const N = 1;
     const sw = w / N;
     const bgSize = W + 'px ' + H + 'px';
     // contenido: frente = hoja que se levanta; dorso = la página que trae
@@ -211,7 +212,7 @@
     for(let k=0; k<N; k++){
       const s = document.createElement('div');
       s.className = 'strip';
-      s.style.width = (sw + 0.6) + 'px';               // leve solape: sin rendijas
+      s.style.width = (N > 1 ? sw + 0.6 : sw) + 'px';  // con franjas, leve solape: sin rendijas
       if(k===0) s.style.left = (dir>0 ? 0 : w - sw) + 'px';
       else      s.style.left = (dir>0 ? sw : -sw) + 'px';
 
@@ -266,10 +267,15 @@
       const st = strips[k];
       st.el.style.transform = 'rotateY(' + (sgn*(a - prevA)).toFixed(3) + 'deg)';
       prevA = a;
-      const g = (d, x0, x1) => `linear-gradient(${d}deg, rgba(0,0,0,${x0.toFixed(3)}), rgba(0,0,0,${x1.toFixed(3)}))`;
-      const k0 = dark(a0), k1 = dark(a1);
-      st.fs.style.background = g(dF, k0, k1);
-      st.bs.style.background = g(dB, k0, k1);
+      // degradé de luz con varios puntos a lo largo de la hoja: simula la curva del papel
+      const stops = [];
+      for(let j=0; j<=6; j++){
+        const s = (k + j/6) / N;
+        stops.push(`rgba(0,0,0,${dark(ang(s)).toFixed(3)}) ${(j/6*100).toFixed(1)}%`);
+      }
+      const g = (d) => `linear-gradient(${d}deg, ${stops.join(', ')})`;
+      st.fs.style.background = g(dF);
+      st.bs.style.background = g(dB);
       xEdge += Math.cos(a * Math.PI/180) / N;                  // proyección del borde (en anchos de página)
       a0 = a1;
     }
