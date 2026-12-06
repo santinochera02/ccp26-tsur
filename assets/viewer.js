@@ -88,8 +88,10 @@
       if(!hi){
         const a = im.naturalWidth / im.naturalHeight * (pages[n].single ? 2 : 1);
         if(n===i && a && Math.abs(a-aspect) > 0.01){ aspect = a; layout(); }
+        if(Math.abs(n-i) <= 1 && !flip) warm();
       } else if(n===i && !flip){
         paintStill();                  // cambia a la nítida sin saltos
+        warm();
       }
       updateSpinner();
     };
@@ -159,6 +161,7 @@
     paintStill();
     setBookX(shiftFor(i));
     load(i, true);                     // la nítida, para la página quieta
+    warm();
     leaf.className = 'leaf';
     setShade(pgL, 0); setShade(pgR, 0);
 
@@ -188,7 +191,7 @@
   let LF = null;                       // datos de la hoja en curso
 
   function buildLeaf(dir, to){
-    const w = W/2, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = W/2, dpr = Math.min(window.devicePixelRatio || 1, 2);
     // margen: la hoja levantada se ve más grande por la perspectiva
     const mX = Math.round(W*.02), mT = Math.round(H*.24);
     const cw = W + 2*mX, ch = H + 2*mT;
@@ -197,8 +200,9 @@
     cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
     load(i); load(to);
     LF = { w, dpr, mX, mT,
-      front:{ n:i,  side: dir>0 ? 'r' : 'l', im:null },
-      back: { n:to, side: dir>0 ? 'l' : 'r', im:null } };
+      front:{ n:i,  side: dir>0 ? 'r' : 'l', c:null },
+      back: { n:to, side: dir>0 ? 'l' : 'r', c:null } };
+    prep(LF.front); prep(LF.back);
     cv.classList.add('on');
   }
   // la mejor imagen ya cargada de la lámina n (o null: se ve el papel)
@@ -206,18 +210,55 @@
     const h = cache.get('h'+n); if(ok(h)) return h;
     const l = cache.get('l'+n); return ok(l) ? l : null;
   }
-  // rectángulo de origen (px de imagen) para el tramo [a, b] (px de la A2 abierta); null = cara vacía
-  function src(face, a, b){
-    const pg = pages[face.n];
-    if(pg.single && pg.single !== face.side) return null;
-    const im = face.im;
-    if(!im) return [];
-    if(pg.single){
-      const off = face.side==='r' ? LF.w : 0, k = im.naturalWidth / LF.w;
-      return [(a-off)*k, (b-off)*k];
+  // cada cara se copia UNA vez, al tamaño de pantalla, a un canvas propio: en cada cuadro se
+  // recortan columnas de esa copia chica, no de la lámina grande. Las copias se preparan con
+  // la página quieta (warm), así la vuelta arranca sin tirones.
+  const faces = new Map();
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+  function faceCanvas(n, side){
+    const pg = pages[n];
+    if(!pg || (pg.single && pg.single !== side)) return null;
+    const im = pick(n);
+    if(!im) return null;
+    const q = DPR(), w = W/2;
+    const key = n + side + (im === cache.get('h'+n) ? 'h' : 'l') + '|' + W + 'x' + H + '|' + q;
+    if(faces.has(key)) return faces.get(key);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w*q)); c.height = Math.max(1, Math.round(H*q));
+    const g = c.getContext('2d');
+    g.fillStyle = PAPER; g.fillRect(0, 0, c.width, c.height);
+    if(pg.single) g.drawImage(im, 0, 0, c.width, c.height);
+    else {
+      const hw = im.naturalWidth/2;
+      g.drawImage(im, side==='r' ? hw : 0, 0, hw, im.naturalHeight, 0, 0, c.width, c.height);
     }
-    const k = im.naturalWidth / W;
-    return [a*k, b*k];
+    faces.set(key, c);
+    if(faces.size > 8) faces.delete(faces.keys().next().value);
+    return c;
+  }
+  function prep(face){
+    const pg = pages[face.n];
+    if(pg.single && pg.single !== face.side){ face.empty = true; return; }
+    face.c = faceCanvas(face.n, face.side);
+  }
+  // con la página quieta: deja listas las caras que puede levantar la próxima vuelta
+  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 600 }) : (f) => setTimeout(f, 120);
+  let warmT = 0;
+  function warm(){
+    if(warmT) return;
+    warmT = 1;
+    idle(() => {
+      warmT = 0;
+      if(flip || !W) return;
+      [[i,'r'], [i,'l'], [i+1,'l'], [i-1,'r']].forEach(([n, sd]) => { if(n >= 0 && n < pages.length) faceCanvas(n, sd); });
+    });
+  }
+  // rectángulo de origen (px de la copia) para el tramo [a, b] (px de la A2 abierta); null = cara vacía
+  function src(face, a, b){
+    if(face.empty) return null;
+    if(!face.c) return [];
+    const off = face.side==='r' ? LF.w : 0, k = face.c.width / LF.w;
+    return [(a-off)*k, (b-off)*k];
   }
 
   function beginFlip(dir){
@@ -244,13 +285,13 @@
     const ang = (s) => Math.PI * clamp(p + bend*(s - 0.5), 0, 1);   // ángulo del papel a distancia s del lomo
     // luz: más clara cuanto más mira de frente
     const dark = (a) => (1 - Math.abs(Math.cos(a))) * 0.42;
-    for(const f of [LF.front, LF.back]) if(!f.im) f.im = pick(f.n);
+    for(const f of [LF.front, LF.back]) if(!f.c && !f.empty) prep(f);   // si la lámina cargó recién
 
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(LF.dpr, 0, 0, LF.dpr, LF.mX*LF.dpr, LF.mT*LF.dpr);   // coordenadas de la revista
 
-    const n = Math.max(1, Math.min(Math.round(w), 420)), cw = w / n;
+    const n = Math.max(1, Math.min(Math.round(w/2), 160)), cw = w / n;   // columnas de 2–5 px
     let u = 0, z = 0, s0 = 1, X0 = cx;
     for(let k=0; k<n; k++){
       const a = ang((k + .5) / n);
@@ -268,8 +309,8 @@
         const sc = (s0 + s1)/2, top = cy - cy*sc, hg = H*sc;
         if(wd <= 0){ /* columna más angosta que un píxel: la cubre la vecina */ }
         else if(r.length){
-          const im = face.im;
-          ctx.drawImage(im, r[0], 0, Math.max(.01, r[1]-r[0]), im.naturalHeight, left, top, wd, hg);
+          const c = face.c;
+          ctx.drawImage(c, r[0], 0, Math.max(.01, r[1]-r[0]), c.height, left, top, wd, hg);
         } else { ctx.fillStyle = PAPER; ctx.fillRect(left, top, wd, hg); }
         const dk = dark(a);
         if(wd > 0 && dk > .002){ ctx.fillStyle = 'rgba(0,0,0,' + dk.toFixed(3) + ')'; ctx.fillRect(left, top, wd, hg); }
