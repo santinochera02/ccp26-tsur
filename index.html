@@ -44,12 +44,12 @@ a{color:inherit; text-decoration:none}
 .top.solid::before{opacity:1}
 .top.solid.ondark{color:#fff}
 .top.solid.ondark::before{background:linear-gradient(180deg, rgba(20,20,19,.78) 0%, rgba(20,20,19,.5) 55%, rgba(20,20,19,0) 100%)}
-.top.solid.ondark .tfc{background:#fff; color:var(--ink)}
 .top.solid.ondark .led-track span{color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
 .brand{display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; letter-spacing:-.01em}
 .tfc{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
   font-size:10.5px; font-weight:600; letter-spacing:.02em; transition:background .35s}
-.top:not(.solid) .tfc{background:#fff; color:var(--ink)}
+/* TFC azul con aura, en par con el botón CARPETA y la tira LED */
+.tfc{background:var(--blue); color:#fff; box-shadow:0 0 10px rgba(40,60,255,.85), 0 0 26px rgba(40,60,255,.45)}
 .nav{display:flex; gap:clamp(14px,2.4vw,34px); align-items:center; font-size:13.5px; font-weight:400}
 .nav a{position:relative; opacity:.92}
 .nav a:not(.cta)::after{content:""; position:absolute; left:0; right:0; bottom:-4px; height:1px; background:currentColor;
