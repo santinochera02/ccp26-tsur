@@ -39,7 +39,6 @@ a{color:inherit; text-decoration:none}
 .brand{display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; letter-spacing:-.01em}
 .tfc{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
   font-size:10.5px; font-weight:600; letter-spacing:.02em; transition:background .35s}
-.top:not(.solid) .tfc{background:#fff; color:var(--ink)}
 .nav{display:flex; gap:clamp(14px,2.4vw,34px); align-items:center; font-size:13.5px; font-weight:400}
 .nav a{position:relative; opacity:.92}
 .nav a:not(.cta)::after{content:""; position:absolute; left:0; right:0; bottom:-4px; height:1px; background:currentColor;
@@ -51,23 +50,55 @@ a{color:inherit; text-decoration:none}
 .cta:hover{transform:translateY(-1px); box-shadow:0 10px 30px -10px rgba(0,0,255,.6)}
 .cta svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; transition:transform .3s var(--ease)}
 .cta:hover svg{transform:translateX(3px)}
-@media (max-width:760px){ .nav a:not(.cta){display:none} }
 
-/* ---------- tira LED: "CCP — 26" corriendo hacia la derecha ---------- */
-.led{flex:1; min-width:0; align-self:stretch; margin:0 clamp(18px,3vw,48px); position:relative; overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+/* ---------- sistema LED (cartel de puntos que corre hacia la derecha) ----------
+   .led arma: brillo (.led-glow) > máscara de puntos (.led-dots) > cinta (.led-track).
+   El paso de los puntos (--ds) es proporcional al tamaño de letra (em). */
+.led{position:relative; overflow:hidden; --ds:.11em; --led:#3d52ff; --glow:rgba(51,71,255,.95);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.ledband > .led{position:absolute; inset:0}
+.led-glow{position:absolute; inset:0; filter:drop-shadow(0 0 .07em var(--glow))}
 .led-dots{position:absolute; inset:0; display:flex; align-items:center;
-  -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px;
-          mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px}
-.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun 26s linear infinite}
-.led-track span{font-weight:700; font-size:25px; letter-spacing:.02em; line-height:1; padding-right:1.6em;
-  color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
-.led-track span sup{font-size:.5em; vertical-align:.95em; margin-left:.08em; font-weight:500}
-.top.solid .led-track span{color:#0000ff; text-shadow:0 0 5px rgba(0,0,255,.55), 0 0 12px rgba(0,0,255,.3)}
+  -webkit-mask-image:radial-gradient(circle,#000 0 calc(var(--ds)*.37),transparent calc(var(--ds)*.5));
+  -webkit-mask-size:var(--ds) var(--ds);
+          mask-image:radial-gradient(circle,#000 0 calc(var(--ds)*.37),transparent calc(var(--ds)*.5));
+          mask-size:var(--ds) var(--ds)}
+.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun var(--dur,30s) linear infinite}
+.led-g{display:flex; flex:none; align-items:center}
+.led-g > *{flex:none; font-style:normal; font-weight:700; text-transform:uppercase; letter-spacing:.01em; line-height:1; color:var(--led)}
+.led-g .sep{padding:0 .42em; opacity:.55}
+.led-g sup{font-size:.46em; vertical-align:.95em; margin-left:.1em; font-weight:500}
+.led-g .fo{font-size:.42em; vertical-align:1.15em; margin-right:.25em; font-weight:500}
+.led-g a{transition:color .2s}
 @keyframes ledrun{from{transform:translateX(-50%)} to{transform:translateX(0)}}
-@media (max-width:760px){ .led{margin:0 12px} .led-track span{font-size:19px} .brand .tfc + span{display:none} }
-@media (prefers-reduced-motion:reduce){ .led-track{animation-duration:90s} }
+
+/* banda: tablero oscuro con los puntos apagados de fondo */
+.ledband{position:relative; display:block; margin:0; --ds:.11em; height:1.5em; color:transparent;
+  background-color:#0a0a0c;
+  background-image:radial-gradient(circle, rgba(255,255,255,.07) 0 calc(var(--ds)*.37), transparent calc(var(--ds)*.5));
+  background-size:var(--ds) var(--ds);
+  box-shadow:inset 0 1px rgba(255,255,255,.08), inset 0 -1px rgba(255,255,255,.08)}
+
+/* menú dentro de la tira del encabezado */
+.navled{flex:1; min-width:0; align-self:stretch; margin:0 clamp(18px,3vw,48px); font-size:24px}
+.navled:hover .led-track{animation-play-state:paused}
+.navled a:hover{color:#fff}
+.top.solid .navled{--led:#0000ff; --glow:rgba(0,0,255,.45)}
+.top.solid .navled a:hover{color:var(--ink)}
+
+/* sello TFC: fijo abajo a la izquierda, con texto girando */
+:root{--bandh:clamp(64px,8.4vw,128px); --badge:calc(var(--bandh) * .86)}
+.tfcbadge{position:fixed; z-index:55; left:var(--pad); bottom:calc((var(--bandh) - var(--badge)) / 2);
+  width:var(--badge); height:var(--badge); border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
+  box-shadow:0 0 0 1px rgba(255,255,255,.22), 0 14px 34px -12px rgba(0,0,0,.55); transition:background .3s, transform .4s var(--ease)}
+.tfcbadge:hover{background:var(--blue); transform:scale(1.05)}
+.tfcbadge svg{position:absolute; inset:0; width:100%; height:100%; animation:spin 26s linear infinite}
+.tfcbadge text{font-family:var(--ui); font-size:7.6px; font-weight:500; letter-spacing:.1em; fill:#fff}
+.tfcbadge b{font-weight:700; font-size:calc(var(--badge) * .22); letter-spacing:.02em}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:760px){ .navled{font-size:18px; margin:0 12px 0 0} .brand{display:none} }
 
 /* ---------- portada ---------- */
 .hero{position:relative; height:100svh; min-height:560px; overflow:hidden; color:#fff; background:var(--ink)}
@@ -76,7 +107,7 @@ a{color:inherit; text-decoration:none}
 @keyframes heroIn{to{transform:scale(1)}}
 .hero::after{content:""; position:absolute; inset:0;
   background:linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%)}
-.hero-in{position:absolute; inset:auto 0 0 0; z-index:3; padding:0 var(--pad) clamp(22px,4vw,48px);
+.hero-in{position:absolute; inset:auto 0 0 0; z-index:3; padding:0 var(--pad) calc(var(--bandh) + clamp(18px,3vw,40px));
   display:grid; grid-template-columns:1fr auto; align-items:end; gap:24px}
 .kicker{font-size:12px; font-weight:400; letter-spacing:.18em; text-transform:uppercase; opacity:.85; margin:0 0 18px}
 .title{margin:0; font-weight:500; letter-spacing:-.055em; line-height:.86; font-size:clamp(44px, 8.6vw, 168px); white-space:nowrap}
@@ -87,13 +118,15 @@ a{color:inherit; text-decoration:none}
 .hero-meta{text-align:right; font-size:13px; line-height:1.55; font-weight:300; opacity:0; animation:fade 1s .9s forwards}
 .hero-meta b{font-weight:500; font-size:clamp(28px,3.6vw,54px); letter-spacing:-.04em; display:block; line-height:1; margin-bottom:12px}
 @keyframes fade{to{opacity:1}}
-.scroll-cue{position:absolute; z-index:3; left:50%; bottom:18px; width:1px; height:46px; background:rgba(255,255,255,.25); overflow:hidden}
+.hero-band{position:absolute; z-index:4; left:0; right:0; bottom:0; height:var(--bandh); font-size:calc(var(--bandh) * .6);
+  background-color:rgba(8,8,10,.78); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.scroll-cue{display:none; position:absolute; z-index:3; left:50%; bottom:18px; width:1px; height:46px; background:rgba(255,255,255,.25); overflow:hidden}
 .scroll-cue::after{content:""; position:absolute; left:0; top:-46px; width:1px; height:46px; background:#fff; animation:cue 2.2s 1.4s infinite var(--ease)}
 @keyframes cue{to{top:46px}}
 @media (max-width:760px){ .title{font-size:clamp(40px,12.5vw,90px)} .hero-in{grid-template-columns:1fr} .hero-meta{text-align:left} .scroll-cue{display:none} }
 
 /* ---------- secciones ---------- */
-section{position:relative}
+section{position:relative; scroll-margin-top:58px}
 
 /* ---------- cuadrícula de fondo ----------
    Celdas cuadradas alineadas a las 12 columnas (4 en celu), fija mientras el
@@ -121,10 +154,12 @@ section{position:relative}
   opacity:0; animation:fade 1.8s .3s forwards}
 .wrap{padding:clamp(72px,11vw,160px) var(--pad)}
 .shead{display:grid; grid-template-columns:repeat(12,1fr); gap:20px; align-items:end; margin-bottom:clamp(36px,6vw,80px)}
+.sband{font-size:clamp(44px,6.4vw,104px)}
+.sband + .wrap{padding-top:clamp(48px,7vw,104px)}
 .folio{grid-column:span 2; font-size:13px; font-weight:500; letter-spacing:.02em; color:var(--blue)}
 .shead h2{grid-column:span 6; margin:0; font-weight:500; letter-spacing:-.045em; line-height:.92; font-size:clamp(44px,7vw,112px)}
-.shead p{grid-column:span 4; margin:0; font-size:14px; line-height:1.55; color:var(--mute); max-width:36ch; justify-self:end}
-@media (max-width:860px){ .shead{grid-template-columns:1fr; gap:14px} .folio,.shead h2,.shead p{grid-column:auto; justify-self:start} }
+.shead p{grid-column:3 / span 7; margin:0; font-size:clamp(16px,1.35vw,20px); line-height:1.45; letter-spacing:-.01em; color:var(--mute); max-width:44ch}
+@media (max-width:860px){ .shead{grid-template-columns:1fr; gap:14px} .folio,.shead p{grid-column:auto; justify-self:start} }
 
 /* revelar al bajar */
 .rv{opacity:0; transform:translateY(28px); transition:opacity 1s var(--ease), transform 1s var(--ease)}
@@ -146,6 +181,9 @@ section{position:relative}
 .fig:not(:nth-child(3n)){border-right:1px solid var(--line)}
 .fig:not(:nth-child(3n+1)){padding-left:24px}
 .fig .v{font-size:clamp(46px,6.2vw,96px); font-weight:500; letter-spacing:-.055em; line-height:.9; display:flex; align-items:baseline; gap:6px}
+.fig .v span{font-weight:700; color:#0000ff; text-shadow:0 0 .1em rgba(0,0,255,.3);
+  -webkit-mask-image:radial-gradient(circle,#000 0 .024em,transparent .032em); -webkit-mask-size:.064em .064em;
+          mask-image:radial-gradient(circle,#000 0 .024em,transparent .032em);         mask-size:.064em .064em}
 .fig .v small{font-size:.32em; font-weight:400; letter-spacing:-.01em}
 .fig .k{margin-top:14px; font-size:13px; color:var(--mute); line-height:1.4}
 .fig::before{content:""; position:absolute; left:0; top:-1px; height:1px; width:0; background:var(--blue); transition:width 1.4s var(--ease)}
@@ -245,13 +283,27 @@ section{position:relative}
   background:linear-gradient(90deg, transparent, rgba(0,0,0,.14) 48%, rgba(0,0,0,.14) 52%, transparent); z-index:3}
 @media (max-width:960px){ .folder .wrap{grid-template-columns:1fr} }
 
+/* ---------- cinta de láminas ---------- */
+.cinta{position:relative; overflow:hidden; background:#0a0a0c; padding:clamp(18px,2.4vw,30px) 0;
+  box-shadow:inset 0 1px rgba(255,255,255,.08), inset 0 -1px rgba(255,255,255,.08);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.cinta:hover .led-track{animation-play-state:paused}
+.cinta .led-g{align-items:flex-start}
+.cinta .led-g > *{text-transform:none; font-weight:400; letter-spacing:0; line-height:1.3; color:#fff}
+.cin{flex:none; width:clamp(180px,19vw,290px); margin:0 clamp(14px,1.6vw,24px) 0 0; cursor:zoom-in; color:#fff}
+.cin .fr{aspect-ratio:420/297; background:#fff; overflow:hidden; transition:transform .5s var(--ease)}
+.cin:hover .fr{transform:translateY(-4px)}
+.cin img{width:100%; height:100%; object-fit:cover}
+.cin figcaption{display:flex; gap:10px; margin-top:10px; font-size:12px; color:rgba(255,255,255,.66); white-space:normal}
+.cin figcaption b{color:#6d7dff; font-weight:500}
+
 /* ---------- pie ---------- */
 .foot{background-color:var(--ink); color:#fff; border-top:1px solid var(--line-d)}
 .foot .wrap{padding-top:64px; padding-bottom:36px}
 .credits{display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:13px; line-height:1.7; color:rgba(255,255,255,.72)}
 .credits h4{margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:500; color:#fff}
-.wordmark{margin:clamp(48px,8vw,110px) 0 0; font-weight:500; letter-spacing:-.07em; line-height:.78; font-size:clamp(70px,20.5vw,360px);
-  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.35); white-space:nowrap}
+.footband{margin:clamp(48px,8vw,110px) calc(-1 * var(--pad)) 0; font-size:clamp(64px,13vw,240px); height:1.4em; background-color:transparent; box-shadow:none}
 .legal{display:flex; justify-content:space-between; margin-top:28px; font-size:12px; color:rgba(255,255,255,.45)}
 @media (max-width:860px){ .credits{grid-template-columns:1fr 1fr} }
 
@@ -283,17 +335,17 @@ section{position:relative}
 <div class="readbar" id="readbar"></div>
 
 <header class="top" id="top">
-  <a class="brand" href="#inicio"><span class="tfc">TFC</span><span>Centro Cultural Prado</span></a>
-  <div class="led" aria-hidden="true"><div class="led-dots"><div class="led-track" id="ledTrack"></div></div></div>
-  <nav class="nav">
-    <a href="#proyecto">Proyecto</a>
-    <a href="#imagenes">Imágenes</a>
-    <a href="#laminas">Láminas</a>
-    <a href="#programa">Programa</a>
-    <a class="cta" href="carpeta.html">CARPETA
-      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  </nav>
+  <a class="brand" href="#inicio">Centro Cultural Prado</a>
+  <nav class="led navled" id="navLed" aria-label="Secciones"></nav>
+  <a class="cta" href="carpeta.html">CARPETA
+    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </header>
+
+<a class="tfcbadge" href="#inicio" aria-label="TFC · volver al inicio">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+    <text><textPath href="#ring" textLength="236" lengthAdjust="spacing">TALLER SUR · FADU · UDELAR · 2026 · CCP — 26 · </textPath></text></svg>
+  <b>TFC</b>
+</a>
 
 <!-- ======================= PORTADA ======================= -->
 <section class="hero" id="inicio">
@@ -310,15 +362,16 @@ section{position:relative}
       FADU · Universidad de la República
     </div>
   </div>
+  <div class="ledband hero-band" aria-hidden="true"><div class="led" data-led="hero"></div></div>
   <div class="scroll-cue" aria-hidden="true"></div>
 </section>
 
 <!-- ======================= PROYECTO ======================= -->
 <section class="gridbg" id="proyecto">
+  <h2 class="ledband sband" aria-label="Proyecto"><div class="led" data-led="sec" data-fo=".01" data-t="Proyecto"></div></h2>
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.01</span>
-      <h2 class="rv d1">Proyecto</h2>
       <p class="rv d2">Una pieza en el paisaje, junto al arroyo Miguelete y el Parque del Prado.</p>
     </div>
 
@@ -356,10 +409,10 @@ section{position:relative}
 
 <!-- ======================= IMÁGENES ======================= -->
 <section class="imgs gridbg dark" id="imagenes">
+  <h2 class="ledband sband" aria-label="Imágenes"><div class="led" data-led="sec" data-fo=".02" data-t="Imágenes"></div></h2>
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.02</span>
-      <h2 class="rv d1">Imágenes</h2>
       <p class="rv d2">Bajo la gran cubierta, la retícula estructural organiza el espacio y lo abre al parque.</p>
     </div>
     <div class="gal" id="gal">
@@ -375,10 +428,10 @@ section{position:relative}
 
 <!-- ======================= LÁMINAS ======================= -->
 <section class="lams gridbg blue" id="laminas">
+  <h2 class="ledband sband" aria-label="Láminas"><div class="led" data-led="sec" data-fo=".03" data-t="Láminas"></div></h2>
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.03</span>
-      <h2 class="rv d1">Láminas</h2>
       <p class="rv d2">Las seis láminas A3 presentadas en la entrega final. Tocá una para verla grande y acercarte.</p>
     </div>
     <div class="wall" id="wall"></div>
@@ -387,10 +440,10 @@ section{position:relative}
 
 <!-- ======================= PROGRAMA ======================= -->
 <section class="gridbg" id="programa">
+  <h2 class="ledband sband" aria-label="Programa"><div class="led" data-led="sec" data-fo=".04" data-t="Programa"></div></h2>
   <div class="wrap">
     <div class="shead">
       <span class="folio rv">.04</span>
-      <h2 class="rv d1">Programa</h2>
       <p class="rv d2">Locales y superficies, tal como figuran en las plantas de la carpeta.</p>
     </div>
     <div class="prog">
@@ -431,11 +484,13 @@ section{position:relative}
 </section>
 
 <!-- ======================= CARPETA ======================= -->
+<div class="cinta" id="cinta" aria-label="Láminas A3"><div class="led-track"></div></div>
+
 <section class="folder gridbg dark" id="carpeta">
+  <h2 class="ledband sband" aria-label="Carpeta"><div class="led" data-led="sec" data-fo=".05" data-t="Carpeta"></div></h2>
   <div class="wrap">
     <div>
       <span class="folio rv">.05</span>
-      <h2 class="rv d1">Carpeta</h2>
       <p class="rv d2">La entrega completa, página por página, como una revista: 168 páginas en doce secciones, de las aproximaciones al proyecto ejecutivo y sus instalaciones.</p>
       <a class="big-cta rv d3" href="carpeta.html">ABRIR LA CARPETA
         <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
@@ -460,7 +515,7 @@ section{position:relative}
       <div><h4>Asesores</h4>Arq. Germán Gil<br/>Arq. T.I.S. Christian Taurisano<br/>Arq. Darío Vega<br/>Ing. José Tokman<br/>Arq. Macarena Risso<br/>Arq. Patricia Hidalgo<br/>Ing. Santiago García</div>
       <div><h4>Taller SUR</h4>Trabajo Final de Carrera<br/>Facultad de Arquitectura, Diseño y Urbanismo<br/>Universidad de la República<br/>Montevideo · 2026</div>
     </div>
-    <div class="wordmark" aria-hidden="true">CCP—26</div>
+    <div class="ledband footband" aria-hidden="true"><div class="led" data-led="foot"></div></div>
     <div class="legal"><span>Centro Cultural Prado</span><a href="#inicio">Volver arriba ↑</a></div>
   </div>
 </footer>
@@ -705,13 +760,47 @@ section{position:relative}
   const A3SET = A3.map(([t], n) => [`inicio/a3/a3-${String(n+1).padStart(2,'0')}.webp`, t]);
   $$('.lam').forEach(f => f.addEventListener('click', () => open(A3SET, +f.dataset.n)));
 
+  /* ---------- LED: cintas que corren hacia la derecha ----------
+     Cada cinta = un grupo repetido hasta cubrir el ancho + su copia; la animación
+     corre -50% → 0 (un grupo entero), a velocidad constante en px/s. */
+  const SEP = '<i class="sep">·</i>';
+  function marquee(host, track, unit, speed){
+    const build = () => {
+      track.innerHTML = `<div class="led-g">${unit}</div>`;
+      const g = track.firstChild, uw = g.scrollWidth || 1;
+      g.innerHTML = unit.repeat(Math.max(1, Math.ceil(host.clientWidth / uw) + 1));
+      const c = g.cloneNode(true); c.setAttribute('aria-hidden','true');
+      $$('a,figure', c).forEach(a => a.tabIndex = -1);
+      track.appendChild(c);
+      track.style.setProperty('--dur', (g.scrollWidth / speed).toFixed(1) + 's');
+      $$('.cin', track).forEach(f => f.addEventListener('click', () => open(A3SET, +f.dataset.n)));
+    };
+    build(); builders.push(build);
+  }
+  const builders = [];
+  function led(host, unit, speed){
+    host.innerHTML = '<div class="led-glow"><div class="led-dots"><div class="led-track"></div></div></div>';
+    marquee(host, $('.led-track', host), unit, speed);
+  }
+  led($('#navLed'),
+    `<span>CCP — 26<sup>TFC</sup></span>${SEP}<a href="#proyecto">Proyecto</a>${SEP}<a href="#imagenes">Imágenes</a>${SEP}` +
+    `<a href="#laminas">Láminas</a>${SEP}<a href="#programa">Programa</a>${SEP}<a href="#carpeta">Carpeta</a>${SEP}`, 55);
+  led($('[data-led="hero"]'),
+    `<span>Centro Cultural Prado</span>${SEP}<span>TFC 2026</span>${SEP}<span>Taller SUR</span>${SEP}` +
+    `<span>FADU — Udelar</span>${SEP}<span>CCP — 26</span>${SEP}`, 80);
+  $$('[data-led="sec"]').forEach(h => led(h, `<span><i class="fo">${h.dataset.fo}</i>${h.dataset.t}</span>${SEP}`, 90));
+  led($('[data-led="foot"]'), `<span>Centro Cultural Prado</span>${SEP}<span>CCP — 26</span>${SEP}`, 110);
+  const cinta = $('#cinta');
+  marquee(cinta, $('.led-track', cinta), A3.map(([t], n) => {
+    const nn = String(n+1).padStart(2,'0');
+    return `<figure class="cin" data-n="${n}"><div class="fr"><img src="inicio/a3/a3-${nn}-th.webp" alt="" loading="lazy" /></div>` +
+           `<figcaption><b>${nn}</b><span>${t}</span></figcaption></figure>`;
+  }).join(''), 45);
+  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => builders.forEach(b => b()), 200); });
+  document.fonts && document.fonts.ready.then(() => builders.forEach(b => b()));
+
   onScroll();
 })();
-</script>
-<script>
-(()=>{ const t=document.getElementById('ledTrack'); if(!t) return;
-  const one='<span>CCP — 26<sup>TFC</sup></span>';
-  t.innerHTML=one.repeat(8)+one.repeat(8); })();
 </script>
 </body>
 </html>
