@@ -53,6 +53,22 @@ a{color:inherit; text-decoration:none}
 .cta:hover svg{transform:translateX(3px)}
 @media (max-width:760px){ .nav a:not(.cta){display:none} }
 
+/* ---------- tira LED: "CCP — 26" corriendo hacia la derecha ---------- */
+.led{flex:1; min-width:0; align-self:stretch; margin:0 clamp(18px,3vw,48px); position:relative; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.led-dots{position:absolute; inset:0; display:flex; align-items:center;
+  -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px;
+          mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px}
+.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun 26s linear infinite}
+.led-track span{font-weight:700; font-size:25px; letter-spacing:.02em; line-height:1; padding-right:1.6em;
+  color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
+.led-track span sup{font-size:.5em; vertical-align:.95em; margin-left:.08em; font-weight:500}
+.top.solid .led-track span{color:#0000ff; text-shadow:0 0 5px rgba(0,0,255,.55), 0 0 12px rgba(0,0,255,.3)}
+@keyframes ledrun{from{transform:translateX(-50%)} to{transform:translateX(0)}}
+@media (max-width:760px){ .led{margin:0 12px} .led-track span{font-size:19px} .brand .tfc + span{display:none} }
+@media (prefers-reduced-motion:reduce){ .led-track{animation-duration:90s} }
+
 /* ---------- portada ---------- */
 .hero{position:relative; height:100svh; min-height:560px; overflow:hidden; color:#fff; background:var(--ink)}
 .hero .bg{position:absolute; inset:-4% -2% -2% -2%; background:url(inicio/img/r01-exterior.webp) center 38%/cover no-repeat;
@@ -85,11 +101,11 @@ section{position:relative}
    y de los puntos en los cruces (--dot): negra sobre blanco, blanca sobre oscuro,
    azul en láminas. */
 :root{--cell:calc((100vw - 2 * var(--pad)) / 12)}
-@media (max-width:760px){ :root{--cell:calc((100vw - 2 * var(--pad)) / 4)} .gridbg:not(.hero-grid){--dot:rgba(0,0,255,.45)} .gridbg.dark{--dot:rgba(110,130,255,.6)} }
+@media (max-width:760px){ :root{--cell:calc((100vw - 2 * var(--pad)) / 4)} .gridbg:not(.hero-grid){--dot:rgba(0,0,255,.3)} .gridbg.dark{--dot:rgba(110,130,255,.42)} }
 .gridbg{
-  --gl:rgba(29,29,27,.10); --dot:rgba(0,0,255,.75);
+  --gl:rgba(29,29,27,.045); --dot:rgba(0,0,255,.42);
   background-image:
-    radial-gradient(circle, var(--dot) 0 1.7px, transparent 2.3px),
+    radial-gradient(circle, var(--dot) 0 1.2px, transparent 1.8px),
     linear-gradient(90deg, var(--gl) 1px, transparent 1px),
     linear-gradient(180deg, var(--gl) 1px, transparent 1px);
   background-size:var(--cell) var(--cell);
@@ -98,10 +114,10 @@ section{position:relative}
     var(--pad) 0, var(--pad) 0;
   background-attachment:fixed;
 }
-.gridbg.dark{--gl:rgba(255,255,255,.10); --dot:rgba(110,130,255,.95)}
-.gridbg.blue{--gl:rgba(0,0,255,.16); --dot:rgba(0,0,255,.9)}
+.gridbg.dark{--gl:rgba(255,255,255,.05); --dot:rgba(110,130,255,.6)}
+.gridbg.blue{--gl:rgba(0,0,255,.07); --dot:rgba(0,0,255,.5)}
 .hero-grid{position:absolute; inset:0; z-index:2; pointer-events:none;
-  --gl:rgba(255,255,255,.26); --dot:rgba(255,255,255,.95);
+  --gl:rgba(255,255,255,.11); --dot:rgba(255,255,255,.6);
   opacity:0; animation:fade 1.8s .3s forwards}
 .wrap{padding:clamp(72px,11vw,160px) var(--pad)}
 .shead{display:grid; grid-template-columns:repeat(12,1fr); gap:20px; align-items:end; margin-bottom:clamp(36px,6vw,80px)}
@@ -268,6 +284,7 @@ section{position:relative}
 
 <header class="top" id="top">
   <a class="brand" href="#inicio"><span class="tfc">TFC</span><span>Centro Cultural Prado</span></a>
+  <div class="led" aria-hidden="true"><div class="led-dots"><div class="led-track" id="ledTrack"></div></div></div>
   <nav class="nav">
     <a href="#proyecto">Proyecto</a>
     <a href="#imagenes">Imágenes</a>
@@ -690,6 +707,11 @@ section{position:relative}
 
   onScroll();
 })();
+</script>
+<script>
+(()=>{ const t=document.getElementById('ledTrack'); if(!t) return;
+  const one='<span>CCP — 26<sup>TFC</sup></span>';
+  t.innerHTML=one.repeat(8)+one.repeat(8); })();
 </script>
 </body>
 </html>
