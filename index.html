@@ -231,10 +231,12 @@ section{position:relative}
   border-radius:50%; display:grid; place-items:center; cursor:pointer}
 .lb-x svg,.lb-nav svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round}
 .lb-nav{display:flex; gap:10px}
-.lb-view{position:relative; overflow:hidden; display:grid; place-items:center; padding:0 var(--pad); cursor:zoom-in}
-.lb-view.z{overflow:auto; place-items:start; cursor:zoom-out; padding:0}
-.lb-view img{max-width:100%; max-height:100%; object-fit:contain; transition:opacity .3s; user-select:none}
-.lb-view.z img{max-width:none; max-height:none; width:auto}
+.lb-view{position:relative; overflow:hidden; min-height:0; cursor:zoom-in; touch-action:none}
+.lb-view.z{cursor:grab}
+.lb-view.z.drag{cursor:grabbing}
+.lb-view img{position:absolute; left:50%; top:50%; max-width:none; max-height:none;
+  transform:translate(-50%,-50%); transform-origin:50% 50%; transition:opacity .3s; user-select:none;
+  -webkit-user-drag:none; pointer-events:none; will-change:transform}
 .lb-hint{color:rgba(255,255,255,.5); font-size:12px}
 
 @media (prefers-reduced-motion:reduce){
@@ -437,7 +439,7 @@ section{position:relative}
   <div class="lb-top"><span><b id="lbN">01</b> <span id="lbT"></span></span>
     <button class="lb-x" id="lbX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="lb-view" id="lbV"><img id="lbI" alt="" /></div>
-  <div class="lb-bot"><span class="lb-hint">Clic para acercar · ← → para pasar · Esc para cerrar</span>
+  <div class="lb-bot"><span class="lb-hint">Clic o rueda para acercar · arrastrá para mover · ← → para pasar · Esc para cerrar</span>
     <div class="lb-nav"><button id="lbP" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="lbNx" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 </div>
@@ -547,34 +549,126 @@ section{position:relative}
   }), {threshold:.3});
   magIO.observe($('#mag'));
 
-  /* ---------- visor ---------- */
+  /* ---------- visor ----------
+     Abre siempre la imagen entera, centrada y con margen. Desde ahí:
+     clic / doble toque = acercar en ese punto · rueda o pellizco = zoom gradual ·
+     arrastrar = mover. Zoom con transformaciones (nítido y fluido). */
   const lb = $('#lb'), lbI = $('#lbI'), lbV = $('#lbV');
   let set = [], k = 0;
-  function open(list, n){ set = list; k = n; show(); lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
-  function close(){ lb.classList.remove('on'); lbV.classList.remove('z'); document.body.style.overflow = ''; }
+  const Z = { s:1, x:0, y:0, max:4 };
+  let fitW = 0, fitH = 0;
+
+  if(matchMedia('(pointer:coarse)').matches)
+    $('.lb-hint').textContent = 'Doble toque o pellizcá para acercar · deslizá para pasar';
+  function open(list, n){ set = list; k = n; lb.classList.add('on'); document.body.style.overflow = 'hidden'; show(); }
+  function close(){ lb.classList.remove('on'); document.body.style.overflow = ''; }
   function show(){
     const [src, t] = set[k];
-    lbV.classList.remove('z');
     lbI.style.opacity = 0;
-    const im = new Image(); im.onload = () => { lbI.src = src; lbI.style.opacity = 1; }; im.src = src;
+    const im = new Image();
+    im.onload = () => { lbI.src = src; fit(); lbI.style.opacity = 1; };
+    im.src = src;
     $('#lbN').textContent = String(k+1).padStart(2,'0') + ' / ' + String(set.length).padStart(2,'0');
     $('#lbT').textContent = ' · ' + t;
   }
   const step = d => { k = (k + d + set.length) % set.length; show(); };
-  lbV.addEventListener('click', e => {
-    if(lbV.classList.contains('z')){ lbV.classList.remove('z'); return; }
-    const r = lbI.getBoundingClientRect();
-    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-    lbV.classList.add('z');
-    requestAnimationFrame(() => {
-      lbV.scrollLeft = fx * lbI.naturalWidth  - lbV.clientWidth/2;
-      lbV.scrollTop  = fy * lbI.naturalHeight - lbV.clientHeight/2;
-    });
+
+  // tamaño "entero en pantalla" (contain) con margen
+  function fit(){
+    const nw = lbI.naturalWidth, nh = lbI.naturalHeight;
+    if(!nw) return;
+    const pad = Math.min(48, innerWidth * 0.04);
+    const vw = lbV.clientWidth - pad*2, vh = lbV.clientHeight - pad;
+    const r = Math.min(vw / nw, vh / nh, 1.6);
+    fitW = Math.round(nw * r); fitH = Math.round(nh * r);
+    lbI.style.width = fitW + 'px'; lbI.style.height = fitH + 'px';
+    // hasta ver la imagen a su tamaño real ×1,5 (mínimo ×3)
+    Z.max = Math.max(3, (nw / fitW) * 1.5);
+    reset(true);
+  }
+  function apply(instant){
+    lbI.style.transition = instant ? 'opacity .3s' : 'opacity .3s, transform .32s cubic-bezier(.22,.61,.36,1)';
+    lbI.style.transform = `translate(-50%,-50%) translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
+    lbV.classList.toggle('z', Z.s > 1.01);
+  }
+  function clampPan(){
+    const mx = Math.max(0, (fitW * Z.s - lbV.clientWidth) / 2);
+    const my = Math.max(0, (fitH * Z.s - lbV.clientHeight) / 2);
+    Z.x = Math.max(-mx, Math.min(mx, Z.x));
+    Z.y = Math.max(-my, Math.min(my, Z.y));
+  }
+  function reset(instant){ Z.s = 1; Z.x = 0; Z.y = 0; apply(instant); }
+  // zoom manteniendo fijo el punto (cx, cy) de la pantalla
+  function zoomAt(s, cx, cy, instant){
+    const r = lbV.getBoundingClientRect();
+    const px = cx - (r.left + r.width/2), py = cy - (r.top + r.height/2);
+    const s2 = Math.max(1, Math.min(Z.max, s));
+    Z.x = px - (px - Z.x) * (s2 / Z.s);
+    Z.y = py - (py - Z.y) * (s2 / Z.s);
+    Z.s = s2;
+    if(s2 <= 1.001){ Z.x = 0; Z.y = 0; }
+    clampPan(); apply(instant);
+  }
+
+  // gestos: arrastre, pellizco, clic / doble toque
+  const pts = new Map();
+  let g = null, lastTap = 0;
+  lbV.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    try{ lbV.setPointerCapture(e.pointerId); }catch(_){}
+    if(pts.size === 1) g = { x:e.clientX, y:e.clientY, zx:Z.x, zy:Z.y, t:Date.now(), moved:false };
+    else if(pts.size === 2 && g){
+      const [a,b] = [...pts.values()];
+      g.d = Math.hypot(a.x-b.x, a.y-b.y); g.s = Z.s; g.moved = true;
+    }
   });
+  lbV.addEventListener('pointermove', e => {
+    if(!pts.has(e.pointerId) || !g) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2){
+      const [a,b] = [...pts.values()];
+      zoomAt(g.s * Math.hypot(a.x-b.x, a.y-b.y) / g.d, (a.x+b.x)/2, (a.y+b.y)/2, true);
+      return;
+    }
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if(Math.abs(dx) + Math.abs(dy) > 5) g.moved = true;
+    if(Z.s > 1.01){ Z.x = g.zx + dx; Z.y = g.zy + dy; clampPan(); apply(true); lbV.classList.add('drag'); }
+  });
+  const up = e => {
+    if(!pts.delete(e.pointerId)) return;
+    lbV.classList.remove('drag');
+    if(pts.size || !g) return;
+    const quick = !g.moved && Date.now() - g.t < 300;
+    if(quick){
+      const touch = e.pointerType === 'touch';
+      const now = Date.now();
+      if(!touch || now - lastTap < 320){            // mouse: un clic · touch: doble toque
+        if(Z.s > 1.01) reset(); else zoomAt(Math.min(Z.max, 2.6), e.clientX, e.clientY);
+        lastTap = 0;
+      } else lastTap = now;
+    } else if(Z.s <= 1.01 && e.pointerType === 'touch'){
+      // deslizar con el dedo sin zoom: pasar de imagen
+      const dx = e.clientX - g.x;
+      if(Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    }
+    g = null;
+  };
+  lbV.addEventListener('pointerup', up);
+  lbV.addEventListener('pointercancel', up);
+  lbV.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomAt(Z.s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, true);
+  }, {passive:false});
+  addEventListener('resize', () => { if(lb.classList.contains('on')) fit(); });
+
   $('#lbX').onclick = close; $('#lbP').onclick = () => step(-1); $('#lbNx').onclick = () => step(1);
   addEventListener('keydown', e => {
     if(!lb.classList.contains('on')) return;
-    if(e.key==='Escape') close(); else if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+    if(e.key==='Escape'){ if(Z.s > 1.01) reset(); else close(); }
+    else if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+    else if(e.key==='+' || e.key==='='){ const r = lbV.getBoundingClientRect(); zoomAt(Z.s*1.4, r.left+r.width/2, r.top+r.height/2); }
+    else if(e.key==='-'){ const r = lbV.getBoundingClientRect(); zoomAt(Z.s/1.4, r.left+r.width/2, r.top+r.height/2); }
+    else if(e.key==='0') reset();
   });
   $$('.ph').forEach(f => f.addEventListener('click', () => open(RENDERS, +f.dataset.i)));
   const A3SET = A3.map(([t], n) => [`inicio/a3/a3-${String(n+1).padStart(2,'0')}.webp`, t]);
