@@ -31,7 +31,7 @@ a{color:inherit; text-decoration:none}
   background:var(--blue); z-index:60}
 
 /* ---------- cabecera ---------- */
-.top{position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+.top{position:fixed; inset:0 0 auto 0; z-index:50; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
   padding:16px var(--pad); color:#fff; transition:background .35s, color .35s, padding .35s, border-color .35s;
   border-bottom:1px solid transparent}
 .top.solid{background:rgba(255,255,255,.86); color:var(--ink); padding-top:10px; padding-bottom:10px;
@@ -54,19 +54,22 @@ a{color:inherit; text-decoration:none}
 @media (max-width:760px){ .nav a:not(.cta){display:none} }
 
 /* ---------- tira LED: "CCP — 26" corriendo hacia la derecha ---------- */
-.led{flex:1; min-width:0; align-self:stretch; margin:0 clamp(18px,3vw,48px); position:relative; overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.led{order:3; flex:0 0 calc(100% + 2 * var(--pad)); height:30px; margin:12px calc(-1 * var(--pad)) -8px; position:relative; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.top.solid .led{margin-top:8px; margin-bottom:-4px}
 .led-dots{position:absolute; inset:0; display:flex; align-items:center;
   -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px;
           mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px}
-.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun 26s linear infinite}
-.led-track span{font-weight:700; font-size:25px; letter-spacing:.02em; line-height:1; padding-right:1.6em;
+.led-track{display:flex; white-space:nowrap; will-change:transform; animation:ledrun 60s linear infinite}
+.led-track span{font-weight:700; font-size:24px; letter-spacing:.02em; line-height:1; padding-right:1.6em;
   color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
 .led-track span sup{font-size:.5em; vertical-align:.95em; margin-left:.08em; font-weight:500}
 .top.solid .led-track span{color:#0000ff; text-shadow:0 0 5px rgba(0,0,255,.55), 0 0 12px rgba(0,0,255,.3)}
 @keyframes ledrun{from{transform:translateX(-50%)} to{transform:translateX(0)}}
-@media (max-width:760px){ .led{margin:0 12px} .led-track span{font-size:19px} .brand .tfc + span{display:none} }
+@media (max-width:760px){ .led{height:24px} .led-track span{font-size:18px} .led-track{animation-duration:46s} }
+/* "TFC" volado, como en el logo LED, en cada CCP—26 */
+sup.tm{font-size:.3em; position:relative; top:-1.75em; vertical-align:baseline; margin-left:.14em; letter-spacing:.02em; font-weight:500}
 @media (prefers-reduced-motion:reduce){ .led-track{animation-duration:90s} }
 
 /* ---------- portada ---------- */
@@ -305,7 +308,7 @@ section{position:relative}
       <h1 class="title"><span class="ln"><span>Centro Cultural</span></span><span class="ln"><span>Prado</span></span></h1>
     </div>
     <div class="hero-meta">
-      <b>CCP—26</b>
+      <b>CCP—26<sup class="tm">TFC</sup></b>
       Santiago Nochera · Florencia Pérez<br/>
       FADU · Universidad de la República
     </div>
@@ -460,7 +463,7 @@ section{position:relative}
       <div><h4>Asesores</h4>Arq. Germán Gil<br/>Arq. T.I.S. Christian Taurisano<br/>Arq. Darío Vega<br/>Ing. José Tokman<br/>Arq. Macarena Risso<br/>Arq. Patricia Hidalgo<br/>Ing. Santiago García</div>
       <div><h4>Taller SUR</h4>Trabajo Final de Carrera<br/>Facultad de Arquitectura, Diseño y Urbanismo<br/>Universidad de la República<br/>Montevideo · 2026</div>
     </div>
-    <div class="wordmark" aria-hidden="true">CCP—26</div>
+    <div class="wordmark" aria-hidden="true">CCP—26<sup class="tm">TFC</sup></div>
     <div class="legal"><span>Centro Cultural Prado</span><a href="#inicio">Volver arriba ↑</a></div>
   </div>
 </footer>
@@ -711,7 +714,7 @@ section{position:relative}
 <script>
 (()=>{ const t=document.getElementById('ledTrack'); if(!t) return;
   const one='<span>CCP — 26<sup>TFC</sup></span>';
-  t.innerHTML=one.repeat(8)+one.repeat(8); })();
+  t.innerHTML=one.repeat(16)+one.repeat(16); })();
 </script>
 </body>
 </html>
