@@ -44,7 +44,6 @@ a{color:inherit; text-decoration:none}
 .top.solid::before{opacity:1}
 .top.solid.ondark{color:#fff}
 .top.solid.ondark::before{background:linear-gradient(180deg, rgba(20,20,19,.78) 0%, rgba(20,20,19,.5) 55%, rgba(20,20,19,0) 100%)}
-.top.solid.ondark .led-track span{color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7)}
 .brand{display:flex; align-items:center; gap:12px; font-weight:500; font-size:14px; letter-spacing:-.01em}
 .tfc{width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center;
   font-size:10.5px; font-weight:600; letter-spacing:.02em; transition:background .35s}
@@ -65,15 +64,18 @@ a{color:inherit; text-decoration:none}
 
 /* ---------- tira LED: "CCP — 26" corriendo hacia la derecha ---------- */
 .led{flex:1 1 auto; min-width:0; height:36px; margin:0 clamp(16px,2.4vw,40px); position:relative; overflow:hidden}
-/* la máscara de puntos va en cada letra (no en el contenedor que se mueve): así anda en Safari / iPhone */
+/* LED sin máscaras (Safari/iPhone no las dibuja bien sobre algo animado): los puntos son un
+   fondo de puntos recortado a la forma de las letras (background-clip:text) y el brillo es un filtro. */
+.led{--lc:#3347ff; --g1:rgba(60,80,255,.9); --g2:rgba(40,60,255,.55)}
+.top.solid .led{--lc:#0000ff; --g1:rgba(0,0,255,.5); --g2:rgba(0,0,255,.22)}
+.top.solid.ondark .led{--lc:#3347ff; --g1:rgba(60,80,255,.9); --g2:rgba(40,60,255,.55)}
 .led-dots{position:absolute; inset:0; display:flex; align-items:center}
-.led-track{display:flex; white-space:nowrap; -webkit-transform:translate3d(0,0,0); animation:ledrun 60s linear infinite}
+.led-track{display:flex; white-space:nowrap; animation:ledrun 60s linear infinite;
+  -webkit-filter:drop-shadow(0 0 3px var(--g1)) drop-shadow(0 0 9px var(--g2)); filter:drop-shadow(0 0 3px var(--g1)) drop-shadow(0 0 9px var(--g2))}
 .led-track span{flex:none; font-weight:700; font-size:24px; letter-spacing:.02em; line-height:1.2; padding-right:1.6em;
-  color:#3347ff; text-shadow:0 0 6px rgba(60,80,255,.95), 0 0 16px rgba(40,60,255,.7);
-  -webkit-mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px); -webkit-mask-size:3px 3px; -webkit-mask-repeat:repeat;
-          mask-image:radial-gradient(circle,#000 0 1.05px,transparent 1.45px);         mask-size:3px 3px;         mask-repeat:repeat}
+  background-image:radial-gradient(circle, var(--lc) 0 1.05px, transparent 1.45px); background-size:3px 3px;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
 .led-track span sup{font-size:.5em; vertical-align:.95em; margin-left:.08em; font-weight:500}
-.top.solid .led-track span{color:#0000ff; text-shadow:0 0 5px rgba(0,0,255,.55), 0 0 12px rgba(0,0,255,.3)}
 @keyframes ledrun{from{-webkit-transform:translate3d(-50%,0,0); transform:translate3d(-50%,0,0)} to{-webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0)}}
 @media (max-width:760px){ .led{height:28px; margin:0 12px} .led-track span{font-size:18px} .led-track{animation-duration:46s} }
 /* "TFC" volado, como en el logo LED, en cada CCP—26 */
