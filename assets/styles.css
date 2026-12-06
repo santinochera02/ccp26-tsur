@@ -99,6 +99,9 @@ body{
 }
 .strip > .b{transform:rotateY(180deg)}
 .strip i{position:absolute; inset:0; pointer-events:none}
+/* hoja que gira: se dibuja en canvas (viewer.js) */
+.leafc{position:absolute; pointer-events:none; display:none}
+.leafc.on{display:block}
 
 /* sombras sobre las páginas fijas (la vuelta las dibuja por JS) */
 .sh{

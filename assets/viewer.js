@@ -176,62 +176,48 @@
   /* ---------- la vuelta de hoja ----------
      dir +1: la hoja derecha (der. de i / dorso izq. de i+1) va a la izquierda.
      dir -1: la hoja izquierda (izq. de i / dorso der. de i-1) va a la derecha.
-     La hoja se arma con franjas verticales encadenadas: cada una rota un poco
-     más que la anterior, y así el papel se curva (el borde lidera, el lomo acompaña). */
+     La hoja se dibuja en un canvas, columna por columna (1–2 px): cada columna gira
+     un poco más que la anterior y el papel se curva (el borde lidera, el lomo acompaña).
+     Antes eran franjas 3D del navegador y sus uniones se veían como líneas verticales. */
   const BEND = 0.34;                   // cuánto se arquea la hoja a mitad de vuelta
-  let strips = [];
+  const cv = document.createElement('canvas');
+  cv.className = 'leafc';
+  book.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const PAPER = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#fff';
+  let LF = null;                       // datos de la hoja en curso
 
   function buildLeaf(dir, to){
-    leaf.textContent = '';
-    const w = W/2;
-    // una sola pieza: con franjas se veían las uniones (facetado). La curva la da la luz (draw).
-    const N = 1;
-    const sw = w / N;
-    const bgSize = W + 'px ' + H + 'px';
-    // contenido: frente = hoja que se levanta; dorso = la página que trae
-    const frontN = i, backN = to;
-    const frontSide = dir>0 ? 'r' : 'l', backSide = dir>0 ? 'l' : 'r';
-    load(frontN); load(backN);
-    const fu = 'url("' + best(frontN) + '")', bu = 'url("' + best(backN) + '")';
-    // pinta una cara: x = posición dentro de la A2; las páginas sueltas son media A2
-    const face = (el, n, side, bg, x) => {
-      const pg = pages[n];
-      if(pg.single && pg.single !== side){ el.style.background = 'transparent'; return; }
-      el.style.backgroundImage = bg;
-      if(pg.single){
-        el.style.backgroundSize = w + 'px ' + H + 'px';
-        el.style.backgroundPosition = (-(x - (side==='r' ? w : 0))) + 'px 0';
-      } else {
-        el.style.backgroundSize = bgSize;
-        el.style.backgroundPosition = (-x) + 'px 0';
-      }
-    };
-
-    strips = [];
-    let parent = leaf;
-    for(let k=0; k<N; k++){
-      const s = document.createElement('div');
-      s.className = 'strip';
-      s.style.width = (N > 1 ? sw + 0.6 : sw) + 'px';  // con franjas, leve solape: sin rendijas
-      if(k===0) s.style.left = (dir>0 ? 0 : w - sw) + 'px';
-      else      s.style.left = (dir>0 ? sw : -sw) + 'px';
-
-      // distancia de esta franja al lomo, en px de página
-      const d0 = k*sw;
-      // x dentro de la lámina A2 de cada cara
-      const xf = frontSide==='r' ? (w + d0) : (w - d0 - sw);
-      const xb = backSide==='l'  ? (w - d0 - sw) : (w + d0);
-      const f = document.createElement('div'); f.className = 'f';
-      const b = document.createElement('div'); b.className = 'b';
-      face(f, frontN, frontSide, fu, xf);
-      face(b, backN, backSide, bu, xb);
-      const fs = document.createElement('i'), bs = document.createElement('i');
-      f.appendChild(fs); b.appendChild(bs);
-      s.appendChild(f); s.appendChild(b);
-      parent.appendChild(s);
-      strips.push({ el:s, fs, bs, prev:0 });
-      parent = s;
+    const w = W/2, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // margen: la hoja levantada se ve más grande por la perspectiva
+    const mX = Math.round(W*.02), mT = Math.round(H*.24);
+    const cw = W + 2*mX, ch = H + 2*mT;
+    cv.style.left = -mX + 'px'; cv.style.top = -mT + 'px';
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+    load(i); load(to);
+    LF = { w, dpr, mX, mT,
+      front:{ n:i,  side: dir>0 ? 'r' : 'l', im:null },
+      back: { n:to, side: dir>0 ? 'l' : 'r', im:null } };
+    cv.classList.add('on');
+  }
+  // la mejor imagen ya cargada de la lámina n (o null: se ve el papel)
+  function pick(n){
+    const h = cache.get('h'+n); if(ok(h)) return h;
+    const l = cache.get('l'+n); return ok(l) ? l : null;
+  }
+  // rectángulo de origen (px de imagen) para el tramo [a, b] (px de la A2 abierta); null = cara vacía
+  function src(face, a, b){
+    const pg = pages[face.n];
+    if(pg.single && pg.single !== face.side) return null;
+    const im = face.im;
+    if(!im) return [];
+    if(pg.single){
+      const off = face.side==='r' ? LF.w : 0, k = im.naturalWidth / LF.w;
+      return [(a-off)*k, (b-off)*k];
     }
+    const k = im.naturalWidth / W;
+    return [a*k, b*k];
   }
 
   function beginFlip(dir){
@@ -250,36 +236,47 @@
 
   // dibuja la hoja para un avance p (0 → 1)
   function draw(p){
-    if(!flip) return;
+    if(!flip || !LF) return;
     flip.p = p;
-    const N = strips.length;
-    const sgn = flip.dir>0 ? -1 : 1;
+    const w = LF.w, P = W*1.9, cx = W/2, cy = H/2;     // misma perspectiva que .book
+    const sg = flip.dir>0 ? 1 : -1;                     // hacia dónde sale la hoja desde el lomo
     const bend = BEND * Math.sin(Math.PI * p);
-    const ang = (s) => 180 * clamp(p + bend*(s - 0.5), 0, 1);   // ángulo del papel a distancia s del lomo
-    // luz: más clara cuanto más mira de frente; degradé continuo dentro de cada franja
-    const dark = (a) => (1 - Math.abs(Math.cos(a * Math.PI/180))) * 0.42;
-    const fwd = flip.dir > 0;
-    const dF = fwd ? 90 : 270, dB = fwd ? 270 : 90;            // del lado del lomo hacia el borde
-    let prevA = 0, xEdge = 0, a0 = ang(0);
-    for(let k=0; k<N; k++){
-      const a1 = ang((k+1) / N);
-      const a = (a0 + a1) / 2;                                  // la franja plana toma el ángulo medio
-      const st = strips[k];
-      st.el.style.transform = 'rotateY(' + (sgn*(a - prevA)).toFixed(3) + 'deg)';
-      prevA = a;
-      // degradé de luz con varios puntos a lo largo de la hoja: simula la curva del papel
-      const stops = [];
-      for(let j=0; j<=6; j++){
-        const s = (k + j/6) / N;
-        stops.push(`rgba(0,0,0,${dark(ang(s)).toFixed(3)}) ${(j/6*100).toFixed(1)}%`);
+    const ang = (s) => Math.PI * clamp(p + bend*(s - 0.5), 0, 1);   // ángulo del papel a distancia s del lomo
+    // luz: más clara cuanto más mira de frente
+    const dark = (a) => (1 - Math.abs(Math.cos(a))) * 0.42;
+    for(const f of [LF.front, LF.back]) if(!f.im) f.im = pick(f.n);
+
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(LF.dpr, 0, 0, LF.dpr, LF.mX*LF.dpr, LF.mT*LF.dpr);   // coordenadas de la revista
+
+    const n = Math.max(1, Math.min(Math.round(w), 420)), cw = w / n;
+    let u = 0, z = 0, s0 = 1, X0 = cx;
+    for(let k=0; k<n; k++){
+      const a = ang((k + .5) / n);
+      const u1 = u + cw*Math.cos(a), z1 = z + cw*Math.sin(a);
+      const s1 = P / (P - z1), X1 = cx + sg*u1*s1;
+      const front = (X1 - X0)*sg > 0;
+      const face = front ? LF.front : LF.back;
+      const d0 = k*cw, d1 = d0 + cw;
+      const r = face.side==='r' ? src(face, w+d0, w+d1) : src(face, w-d1, w-d0);
+      if(r){
+        // bordes al píxel exacto de pantalla: las columnas se tocan sin solaparse ni dejar rendijas
+        const q = LF.dpr, m = LF.mX;
+        const xl = Math.round((Math.min(X0, X1) + m)*q)/q - m, xr = Math.round((Math.max(X0, X1) + m)*q)/q - m;
+        const left = xl, wd = xr - xl;
+        const sc = (s0 + s1)/2, top = cy - cy*sc, hg = H*sc;
+        if(wd <= 0){ /* columna más angosta que un píxel: la cubre la vecina */ }
+        else if(r.length){
+          const im = face.im;
+          ctx.drawImage(im, r[0], 0, Math.max(.01, r[1]-r[0]), im.naturalHeight, left, top, wd, hg);
+        } else { ctx.fillStyle = PAPER; ctx.fillRect(left, top, wd, hg); }
+        const dk = dark(a);
+        if(wd > 0 && dk > .002){ ctx.fillStyle = 'rgba(0,0,0,' + dk.toFixed(3) + ')'; ctx.fillRect(left, top, wd, hg); }
       }
-      const g = (d) => `linear-gradient(${d}deg, ${stops.join(', ')})`;
-      st.fs.style.background = g(dF);
-      st.bs.style.background = g(dB);
-      xEdge += Math.cos(a * Math.PI/180) / N;                  // proyección del borde (en anchos de página)
-      a0 = a1;
+      u = u1; z = z1; s0 = s1; X0 = X1;
     }
-    castShadow(p, xEdge);
+    castShadow(p, u / w);                               // proyección del borde (en anchos de página)
     const x0 = shiftFor(i), x1 = shiftFor(flip.to);
     if(x0 !== x1) setBookX(x0 + (x1 - x0) * easeInOut(p));
   }
@@ -364,7 +361,9 @@
     if(commit) i = flip.to;
     flip = null;
     leaf.textContent = '';
-    strips = [];
+    LF = null;
+    cv.classList.remove('on');
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0, 0, cv.width, cv.height);
     render();
   }
   function finishNow(){ if(flip) done(flip.tween ? flip.commit : flip.p > 0.5); }
