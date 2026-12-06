@@ -8,6 +8,39 @@
   <meta name="theme-color" content="#1d1d1b" />
   <link rel="preconnect" href="" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/libro.css" />
+  <style>
+    /* ---------- libro 3D: entrada y salida de la carpeta ---------- */
+    .libro{position:fixed; inset:0; z-index:100; background-color:#151514; color:#fff;
+      background-image:linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(180deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size:calc((100vw - 48px) / 12) calc((100vw - 48px) / 12); background-position:24px 0;
+      display:grid; grid-template-rows:auto 1fr auto; opacity:1; transition:opacity .7s cubic-bezier(.22,.61,.36,1)}
+    .libro.off{opacity:0; pointer-events:none}
+    .libro-top{display:flex; justify-content:space-between; align-items:center; padding:18px clamp(16px,4vw,48px);
+      font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.55)}
+    .libro-top a{color:#fff}
+    .libro-top b{font-weight:500; color:#fff; letter-spacing:.02em; text-transform:none; font-size:14px}
+    .libro-top b sup{font-size:.55em; margin-left:.12em}
+    .libro .bk{width:100%; height:100%; --H:min(64vh, 118vw, 680px)}
+    .libro-bot{display:flex; flex-direction:column; align-items:center; gap:14px; padding:0 18px 26px;
+      font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+    .libro-bot .row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+    .libro-bot p{margin:0; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.42)}
+    .lb-btn{appearance:none; font:inherit; font-size:12.5px; letter-spacing:.1em; font-weight:500; color:#fff; cursor:pointer;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:13px 20px;
+      display:inline-flex; align-items:center; gap:10px; transition:background .25s, border-color .25s, transform .25s}
+    .lb-btn:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.32)}
+    .lb-btn.go{background:#0000ff; border-color:#0000ff; box-shadow:0 0 12px rgba(40,60,255,.75), 0 0 30px rgba(40,60,255,.35)}
+    .lb-btn.go:hover{transform:translateY(-1px)}
+    .lb-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6}
+    .libro [data-m]{display:none} .libro.in [data-m="in"], .libro.out [data-m="out"]{display:flex}
+    .libro p[data-m]{display:none} .libro.in p[data-m="in"], .libro.out p[data-m="out"]{display:block}
+    /* botón "cerrar la carpeta" en la contratapa */
+    .close-book{position:fixed; z-index:30; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translate(-50%, 10px);
+      opacity:0; pointer-events:none; transition:opacity .4s, transform .4s}
+    body.at-end .close-book{opacity:1; pointer-events:auto; transform:translate(-50%, 0)}
+    body.libro-on .close-book{opacity:0; pointer-events:none}
+  </style>
 </head>
 <body>
   <main id="viewer" class="viewer" aria-label="Carpeta digital Centro Cultural Prado">
@@ -84,6 +117,26 @@
     <div class="hint" id="hint">Agarrá la página y pasala · doble toque para acercar</div>
   </main>
 
+  <button class="lb-btn go close-book" id="btnClose">CERRAR LA CARPETA</button>
+
+  <!-- Libro 3D: al entrar aparece cerrado; "Entrar" lo abre y empieza la carpeta. Al final se cierra. -->
+  <section class="libro in" id="libro" aria-label="Carpeta">
+    <div class="libro-top"><a href="./">← Inicio</a><b>CCP—26<sup>TFC</sup></b><span>168 páginas</span></div>
+    <div class="bk" id="bk"></div>
+    <div class="libro-bot">
+      <p data-m="in">Arrastrá para girarla</p>
+      <p data-m="out">Fin de la carpeta</p>
+      <div class="row" data-m="in">
+        <button class="lb-btn go" id="btnEnter">ENTRAR A LA CARPETA
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="row" data-m="out">
+        <button class="lb-btn go" id="btnAgain">VOLVER A ABRIR</button>
+        <a class="lb-btn" href="./">VOLVER AL INICIO</a>
+      </div>
+    </div>
+  </section>
+
   <noscript>
     <p style="color:#fff;text-align:center;padding:2rem;font-family:sans-serif">
       Esta carpeta digital necesita JavaScript para funcionar.
@@ -91,5 +144,43 @@
   </noscript>
 
   <script src="assets/viewer.js" defer></script>
+  <script src="assets/libro.js"></script>
+  <script>
+  (() => {
+    const libro = document.getElementById('libro'), body = document.body;
+    // desde una sección del inicio (?ir=N) se entra directo, sin el libro
+    if(new URLSearchParams(location.search).get('ir')){ libro.classList.add('off'); libro.hidden = true; return; }
+    body.classList.add('libro-on');
+    const bk = window.__libro = Libro3D(document.getElementById('bk'), { spin: .16, float: true });
+    let busy = false;
+    function enter(){
+      if(busy) return; busy = true;
+      bk.setSpin(0); bk.setOpen(true);
+      setTimeout(() => {
+        window.CCPViewer && CCPViewer.show(1);          // la misma doble página que muestra el libro abierto
+        libro.classList.add('off'); body.classList.remove('libro-on');
+        setTimeout(() => { busy = false; libro.hidden = true; }, 700);   // oculto: el libro deja de animarse
+      }, 1500);
+    }
+    function closeBook(){
+      if(busy) return; busy = true;
+      libro.classList.remove('in'); libro.classList.add('out');
+      bk.snap(true); bk.setSpin(0);
+      body.classList.add('libro-on'); libro.hidden = false; void libro.offsetWidth; libro.classList.remove('off');
+      setTimeout(() => {
+        bk.setOpen(false);
+        setTimeout(() => { bk.face(180 + 26, 9); bk.setSpin(.12); busy = false; }, 1300);   // queda mostrando la contratapa
+      }, 650);
+    }
+    document.getElementById('btnEnter').onclick = enter;
+    document.getElementById('btnAgain').onclick = () => { libro.classList.remove('out'); libro.classList.add('in'); bk.setSpin(0); bk.face(0, 9); setTimeout(enter, 350); };
+    document.getElementById('btnClose').onclick = closeBook;
+    document.addEventListener('ccp:end', closeBook);
+    addEventListener('keydown', e => {
+      if(!body.classList.contains('libro-on')) return;
+      if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){ e.preventDefault(); libro.classList.contains('out') ? document.getElementById('btnAgain').click() : enter(); }
+    });
+  })();
+  </script>
 </body>
 </html>

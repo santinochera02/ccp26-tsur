@@ -155,6 +155,7 @@
 
   /* ---------- estado quieto: la lámina i abierta ---------- */
   function render(){
+    document.body.classList.toggle('at-end', i === pages.length - 1);
     paintStill();
     setBookX(shiftFor(i));
     load(i, true);                     // la nítida, para la página quieta
@@ -364,6 +365,8 @@
 
   function turn(dir){
     if(flip) finishNow();
+    // pasar de la contratapa = cerrar la carpeta (lo maneja el libro 3D de carpeta.html)
+    if(dir > 0 && i === pages.length - 1){ document.dispatchEvent(new CustomEvent('ccp:end')); return; }
     if(!beginFlip(dir)) return;
     if(reduceMotion){ done(true); return; }
     settle(true);
@@ -582,6 +585,7 @@
 
   /* ---------- teclado + rueda ---------- */
   function onKey(e){
+    if(document.body.classList.contains('libro-on')) return;
     if(secOpen()){ if(e.key==='Escape') closeSections(); return; }
     if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); next(); mark(); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp'){ prev(); mark(); }
@@ -639,6 +643,9 @@
     window.addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(layout, 80); });
 
   }
+
+  // para el libro 3D de entrada / salida
+  window.CCPViewer = { show(n){ if(flip) done(false); resetZoom(true); i = clamp(n, 0, pages.length-1); render(); }, get i(){ return i; } };
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
