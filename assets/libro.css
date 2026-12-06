@@ -8,60 +8,60 @@
   position:relative; perspective:calc(var(--H) * 3.2); perspective-origin:50% 42%; cursor:grab; touch-action:pan-y;
   -webkit-user-select:none; user-select:none}
 .bk3d.drag{cursor:grabbing}
-.bk3d .pivot{position:absolute; left:50%; top:50%; width:var(--W); height:var(--H);
+.bk3d .bk-pivot{position:absolute; left:50%; top:50%; width:var(--W); height:var(--H);
   margin:calc(var(--H) / -2) 0 0 calc(var(--W) / -2); transform-style:preserve-3d}
-.bk3d .book{position:absolute; inset:0; transform-style:preserve-3d}
-.bk3d .fc{position:absolute; left:0; top:0; backface-visibility:hidden; -webkit-backface-visibility:hidden}
-.bk3d .sh{position:absolute; inset:0; pointer-events:none; background:#000; opacity:0}
+.bk3d .bk-book{position:absolute; inset:0; transform-style:preserve-3d}
+.bk3d .bk-fc{position:absolute; left:0; top:0; backface-visibility:hidden; -webkit-backface-visibility:hidden}
+.bk3d .bk-sh{position:absolute; inset:0; pointer-events:none; background:#000; opacity:0}
 
 /* --- estuche: contratapa, lomo y cantos del cartón --- */
-.bk3d .back{width:var(--W); height:var(--H); background:#fff center/cover no-repeat; transform:translateZ(calc(var(--T) / -2)) rotateY(180deg)}
-.bk3d .back-in{width:var(--W); height:var(--H); background:#efede8; transform:translateZ(calc(var(--T) / -2 + var(--b)))}
-.bk3d .spine{width:var(--T); height:var(--H); background:#fff; color:#1d1d1b; transform:translateX(calc(var(--T) / -2)) rotateY(-90deg);
+.bk3d .bk-back{width:var(--W); height:var(--H); background:#fff center/cover no-repeat; transform:translateZ(calc(var(--T) / -2)) rotateY(180deg)}
+.bk3d .bk-back-in{width:var(--W); height:var(--H); background:#efede8; transform:translateZ(calc(var(--T) / -2 + var(--b)))}
+.bk3d .bk-spine{width:var(--T); height:var(--H); background:#fff; color:#1d1d1b; transform:translateX(calc(var(--T) / -2)) rotateY(-90deg);
   display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:calc(var(--T) * .42) 0}
-.bk3d .spine::after{content:""; position:absolute; inset:0; pointer-events:none;
+.bk3d .bk-spine::after{content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(90deg, rgba(0,0,0,.16), rgba(0,0,0,0) 14%, rgba(255,255,255,.12) 50%, rgba(0,0,0,0) 86%, rgba(0,0,0,.18))}
-.bk3d .spine .lg{width:calc(var(--T) * .46); height:calc(var(--T) * .46); border-radius:50%; background:#1d1d1b; color:#fff; flex:none;
+.bk3d .bk-spine .bk-lg{width:calc(var(--T) * .46); height:calc(var(--T) * .46); border-radius:50%; background:#1d1d1b; color:#fff; flex:none;
   display:grid; place-items:center; font-weight:600; font-size:calc(var(--T) * .13); letter-spacing:.02em}
-.bk3d .spine .t{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .5); letter-spacing:-.03em; white-space:nowrap; line-height:1}
-.bk3d .spine .a{writing-mode:vertical-rl; font-size:calc(var(--T) * .16); letter-spacing:.02em; line-height:1.3; color:#555; font-weight:300}
-.bk3d .spine .m{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .24); letter-spacing:-.02em; white-space:nowrap}
-.bk3d .spine .m sup{font-size:.45em; font-weight:500}
+.bk3d .bk-spine .bk-t{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .5); letter-spacing:-.03em; white-space:nowrap; line-height:1}
+.bk3d .bk-spine .bk-a{writing-mode:vertical-rl; font-size:calc(var(--T) * .16); letter-spacing:.02em; line-height:1.3; color:#555; font-weight:300}
+.bk3d .bk-spine .bk-m{writing-mode:vertical-rl; font-weight:500; font-size:calc(var(--T) * .24); letter-spacing:-.02em; white-space:nowrap}
+.bk3d .bk-spine .bk-m sup{font-size:.45em; font-weight:500}
 /* cantos del cartón (tapa y contratapa) */
-.bk3d .ed{background:#f1efea; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
-.bk3d .ed.r{width:var(--b); height:var(--H); left:calc(var(--W) - var(--b) / 2)}
-.bk3d .ed.t,.bk3d .ed.bt{width:var(--W); height:var(--b)}
-.bk3d .ed.t{top:calc(var(--b) / -2)} .bk3d .ed.bt{top:calc(var(--H) - var(--b) / 2)}
-.bk3d .back-r{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateY(90deg)}
-.bk3d .back-t{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateX(90deg)}
-.bk3d .back-b{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateX(-90deg)}
+.bk3d .bk-ed{background:#f1efea; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.bk3d .bk-ed.bk-r{width:var(--b); height:var(--H); left:calc(var(--W) - var(--b) / 2)}
+.bk3d .bk-ed.bk-t,.bk3d .bk-ed.bk-bt{width:var(--W); height:var(--b)}
+.bk3d .bk-ed.bk-t{top:calc(var(--b) / -2)} .bk3d .bk-ed.bk-bt{top:calc(var(--H) - var(--b) / 2)}
+.bk3d .bk-back-r{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateY(90deg)}
+.bk3d .bk-back-t{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateX(90deg)}
+.bk3d .bk-back-b{transform:translateZ(calc(var(--T) / -2 + var(--b) / 2)) rotateX(-90deg)}
 
 /* --- bloque de hojas (más chico que la tapa: la tapa vuela --ov) --- */
-.bk3d .pg-r,.bk3d .pg-t,.bk3d .pg-b{background:#f3f2ee}
-.bk3d .pg-r{width:var(--D); height:calc(var(--H) - 2 * var(--ov)); top:var(--ov); left:calc(var(--W) - var(--ov) - var(--D) / 2);
+.bk3d .bk-pg-r,.bk3d .bk-pg-t,.bk3d .bk-pg-b{background:#f3f2ee}
+.bk3d .bk-pg-r{width:var(--D); height:calc(var(--H) - 2 * var(--ov)); top:var(--ov); left:calc(var(--W) - var(--ov) - var(--D) / 2);
   transform:rotateY(90deg); background:repeating-linear-gradient(90deg, #f7f6f2 0 1px, #d9d7d0 1px 2px)}
-.bk3d .pg-t,.bk3d .pg-b{width:calc(var(--W) - var(--ov) - var(--b)); height:var(--D); left:var(--b);
+.bk3d .bk-pg-t,.bk3d .bk-pg-b{width:calc(var(--W) - var(--ov) - var(--b)); height:var(--D); left:var(--b);
   background:repeating-linear-gradient(180deg, #f7f6f2 0 1px, #d9d7d0 1px 2px)}
-.bk3d .pg-t{top:calc(var(--ov) - var(--D) / 2); transform:rotateX(90deg)}
-.bk3d .pg-b{top:calc(var(--H) - var(--ov) - var(--D) / 2); transform:rotateX(-90deg)}
-.bk3d .first{left:var(--b); top:var(--ov); width:calc(var(--W) - var(--ov) - var(--b)); height:calc(var(--H) - 2 * var(--ov));
+.bk3d .bk-pg-t{top:calc(var(--ov) - var(--D) / 2); transform:rotateX(90deg)}
+.bk3d .bk-pg-b{top:calc(var(--H) - var(--ov) - var(--D) / 2); transform:rotateX(-90deg)}
+.bk3d .bk-first{left:var(--b); top:var(--ov); width:calc(var(--W) - var(--ov) - var(--b)); height:calc(var(--H) - 2 * var(--ov));
   background:#fff 100% 0/200% 100% no-repeat; transform:translateZ(calc(var(--D) / 2 - .5px))}
-.bk3d .first::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.2), rgba(0,0,0,0) 10%)}
+.bk3d .bk-first::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.2), rgba(0,0,0,0) 10%)}
 
 /* --- tapa (bisagra en el lomo) --- */
-.bk3d .cover{position:absolute; inset:0; transform-style:preserve-3d; transform-origin:0 50%;
+.bk3d .bk-cover{position:absolute; inset:0; transform-style:preserve-3d; transform-origin:0 50%;
   transform:translateZ(calc(var(--T) / 2)) rotateY(var(--open, 0deg))}
-.bk3d .cover .f{width:var(--W); height:var(--H); background:#fff center/cover no-repeat}
-.bk3d .cover .f::after{content:""; position:absolute; inset:0; pointer-events:none;
+.bk3d .bk-cover .bk-f{width:var(--W); height:var(--H); background:#fff center/cover no-repeat}
+.bk3d .bk-cover .bk-f::after{content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(90deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.04) 1.6%, rgba(0,0,0,0) 3%, rgba(255,255,255,0) 60%, rgba(255,255,255,.07))}
-.bk3d .cover .in{width:var(--W); height:var(--H); background:#efede8; transform:translateZ(calc(var(--b) * -1)) rotateY(180deg)}
-.bk3d .cover .in i{position:absolute; top:var(--ov); bottom:var(--ov); left:var(--ov); right:var(--b); background:#fff 0 0/200% 100% no-repeat}
-.bk3d .cover .in i::after{content:""; position:absolute; inset:0; background:linear-gradient(270deg, rgba(0,0,0,.2), rgba(0,0,0,0) 10%)}
-.bk3d .cv-r{transform:translateZ(calc(var(--b) / -2)) rotateY(90deg)}
-.bk3d .cv-t{transform:translateZ(calc(var(--b) / -2)) rotateX(90deg)}
-.bk3d .cv-b{transform:translateZ(calc(var(--b) / -2)) rotateX(-90deg)}
+.bk3d .bk-cover .bk-in{width:var(--W); height:var(--H); background:#efede8; transform:translateZ(calc(var(--b) * -1)) rotateY(180deg)}
+.bk3d .bk-cover .bk-in i{position:absolute; top:var(--ov); bottom:var(--ov); left:var(--ov); right:var(--b); background:#fff 0 0/200% 100% no-repeat}
+.bk3d .bk-cover .bk-in i::after{content:""; position:absolute; inset:0; background:linear-gradient(270deg, rgba(0,0,0,.2), rgba(0,0,0,0) 10%)}
+.bk3d .bk-cv-r{transform:translateZ(calc(var(--b) / -2)) rotateY(90deg)}
+.bk3d .bk-cv-t{transform:translateZ(calc(var(--b) / -2)) rotateX(90deg)}
+.bk3d .bk-cv-b{transform:translateZ(calc(var(--b) / -2)) rotateX(-90deg)}
 
 /* sombra en el piso */
-.bk3d .floor{position:absolute; left:50%; top:50%; width:calc(var(--W) * 1.5); height:calc(var(--H) * .16);
+.bk3d .bk-floor{position:absolute; left:50%; top:50%; width:calc(var(--W) * 1.5); height:calc(var(--H) * .16);
   margin-left:calc(var(--W) * -.75); margin-top:calc(var(--H) * .52 + 14px);
   background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent); filter:blur(8px); pointer-events:none}

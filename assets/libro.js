@@ -4,19 +4,19 @@
    Arrastrar = girar (con inercia) · doble clic = abrir / cerrar. */
 (function(){
   const TPL = `
-  <div class="floor"></div>
-  <div class="pivot"><div class="book">
-    <div class="fc back" style="background-image:url(pages/hi/168.webp)"><div class="sh"></div></div>
-    <div class="fc ed r back-r"></div><div class="fc ed t back-t"></div><div class="fc ed bt back-b"></div>
-    <div class="fc back-in"></div>
-    <div class="fc spine"><span class="lg">TFC</span><span class="t">centro cultural prado</span>
-      <span class="a">santiago nochera<br/>florencia pérez</span><span class="m">CCP—26<sup>TFC</sup></span><div class="sh"></div></div>
-    <div class="fc pg-r"></div><div class="fc pg-t"></div><div class="fc pg-b"></div>
-    <div class="fc first" style="background-image:url(pages/lo/002.webp)"></div>
-    <div class="cover">
-      <div class="fc f" style="background-image:url(pages/hi/001.webp)"><div class="sh"></div></div>
-      <div class="fc ed r cv-r"></div><div class="fc ed t cv-t"></div><div class="fc ed bt cv-b"></div>
-      <div class="fc in"><i style="background-image:url(pages/lo/002.webp)"></i><div class="sh"></div></div>
+  <div class="bk-floor"></div>
+  <div class="bk-pivot"><div class="bk-book">
+    <div class="bk-fc bk-back" style="background-image:url(pages/hi/168.webp)"><div class="bk-sh"></div></div>
+    <div class="bk-fc bk-ed bk-r bk-back-r"></div><div class="bk-fc bk-ed bk-t bk-back-t"></div><div class="bk-fc bk-ed bk-bt bk-back-b"></div>
+    <div class="bk-fc bk-back-in"></div>
+    <div class="bk-fc bk-spine"><span class="bk-lg">TFC</span><span class="bk-t">centro cultural prado</span>
+      <span class="bk-a">santiago nochera<br/>florencia pérez</span><span class="bk-m">CCP—26<sup>TFC</sup></span><div class="bk-sh"></div></div>
+    <div class="bk-fc bk-pg-r"></div><div class="bk-fc bk-pg-t"></div><div class="bk-fc bk-pg-b"></div>
+    <div class="bk-fc bk-first" style="background-image:url(pages/lo/002.webp)"></div>
+    <div class="bk-cover">
+      <div class="bk-fc bk-f" style="background-image:url(pages/hi/001.webp)"><div class="bk-sh"></div></div>
+      <div class="bk-fc bk-ed bk-r bk-cv-r"></div><div class="bk-fc bk-ed bk-t bk-cv-t"></div><div class="bk-fc bk-ed bk-bt bk-cv-b"></div>
+      <div class="bk-fc bk-in"><i style="background-image:url(pages/lo/002.webp)"></i><div class="bk-sh"></div></div>
     </div>
   </div></div>`;
 
@@ -24,10 +24,10 @@
     opts = Object.assign({ spin: 0, float: false, dbl: true, rest: { ry: 34, rx: 9 }, onToggle: null, onTap: null }, opts || {});
     root.classList.add('bk3d');
     root.innerHTML = TPL;
-    const pivot = root.querySelector('.pivot'), book = root.querySelector('.book'), cover = root.querySelector('.cover');
-    const floor = root.querySelector('.floor');
-    const inner = root.querySelector('.cover .in');
-    const [shBack, shSpine, shF, shI] = ['.back .sh', '.spine .sh', '.cover .f .sh', '.cover .in .sh'].map(s => root.querySelector(s));
+    const pivot = root.querySelector('.bk-pivot'), book = root.querySelector('.bk-book'), cover = root.querySelector('.bk-cover');
+    const floor = root.querySelector('.bk-floor');
+    const inner = root.querySelector('.bk-cover .bk-in');
+    const [shBack, shSpine, shF, shI] = ['.bk-back .bk-sh', '.bk-spine .bk-sh', '.bk-cover .bk-f .bk-sh', '.bk-cover .bk-in .bk-sh'].map(s => root.querySelector(s));
 
     const R = opts.rest;
     const cur = { ry: R.ry - 70, rx: R.rx + 8, op: 0 }, tgt = { ry: R.ry, rx: R.rx, op: 0 };
