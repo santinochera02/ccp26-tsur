@@ -6,7 +6,7 @@
   const TPL = `
   <div class="bk-floor"></div>
   <div class="bk-pivot"><div class="bk-book">
-    <div class="bk-fc bk-back" style="background-image:url(pages/hi/168.webp)"><div class="bk-sh"></div></div>
+    <div class="bk-fc bk-back" style="background-image:url(pages/hi/159.webp)"><div class="bk-sh"></div></div>
     <div class="bk-fc bk-ed bk-r bk-back-r"></div><div class="bk-fc bk-ed bk-t bk-back-t"></div><div class="bk-fc bk-ed bk-bt bk-back-b"></div>
     <div class="bk-fc bk-back-in"></div>
     <div class="bk-fc bk-spine"><span class="bk-lg">TFC</span><span class="bk-t">centro cultural prado</span>
