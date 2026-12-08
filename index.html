@@ -342,14 +342,14 @@ section{position:relative}
       <p class="rv d2">¿Qué pasaría si, al borde del Miguelete, una sola pieza articulara los parques del Prado?</p>
     </div>
 
-    <p class="lead rv">Centro Cultural Prado es <em>una pregunta</em> sobre el borde del Miguelete, pensada desde la experimentación.</p>
+    <p class="lead rv"><em>Un centro cultural</em> junto al arroyo Miguelete, en el Prado: una gran cubierta que reúne salas, talleres y espacios abiertos. En la carpeta, el proyecto completo, del sitio a los detalles y las instalaciones.</p>
 
     <div class="cols">
       <article class="rv">
         <h3>Enfoque</h3>
         <h4>Un ejercicio experimental</h4>
         <p>Centro Cultural Prado se plantea como un ejercicio proyectual. Parte de una pregunta antes que de una certeza: ¿qué ocurriría si, en este borde del Miguelete, un edificio articulara los parques que lo rodean?</p>
-        <p>El proyecto es, en parte, un experimento: pensar qué pasaría, imaginar situaciones y espacios que todavía no existen. Proyectar es, en el fondo, eso.</p>
+        <p>El proyecto es, en parte, un experimento: pensar qué pasaría e imaginar las situaciones y los espacios que podrían darse en ese lugar.</p>
       </article>
       <article class="rv d1">
         <h3>Sitio</h3>
@@ -370,12 +370,12 @@ section{position:relative}
     </div>
 
     <div class="figs">
-      <div class="fig rv"><div class="v"><span data-count="8" data-dec="2">8,00</span><small>m</small></div><div class="k">Módulo estructural entre pilares</div></div>
-      <div class="fig rv d1"><div class="v"><span data-count="248">248</span><small>m²</small></div><div class="k">Sala polivalente · doble altura</div></div>
+      <div class="fig rv"><div class="v"><span data-count="1280">1.280</span><small>m²</small></div><div class="k">Superficie techada · 1.024 m² interiores (16 módulos de 8 × 8 m) + 256 m² de exterior techado</div></div>
+      <div class="fig rv d1"><div class="v"><span data-count="8" data-dec="2">8,00</span><small>m</small></div><div class="k">Módulo estructural entre pilares</div></div>
       <div class="fig rv d2"><div class="v"><span>4–8</span><small>m</small></div><div class="k">Variedad de alturas libres interiores, para actividades distintas</div></div>
-      <div class="fig rv"><div class="v"><span data-count="4">4</span><small>talleres</small></div><div class="k">De 47,8 m² cada uno · 7,8 × 6,1 m</div></div>
-      <div class="fig rv d1"><div class="v"><span data-count="123">123</span><small>m²</small></div><div class="k">Sala de conferencias</div></div>
-      <div class="fig rv d2"><div class="v"><span data-count="750">750</span><small>m²</small></div><div class="k">Azotea</div></div>
+      <div class="fig rv"><div class="v"><span data-count="248">248</span><small>m²</small></div><div class="k">Sala polivalente · doble altura</div></div>
+      <div class="fig rv d1"><div class="v"><span data-count="4">4</span><small>talleres</small></div><div class="k">De 47,8 m² cada uno · 7,8 × 6,1 m</div></div>
+      <div class="fig rv d2"><div class="v"><span data-count="123">123</span><small>m²</small></div><div class="k">Sala de conferencias</div></div>
     </div>
   </div>
 </section>
@@ -574,7 +574,7 @@ section{position:relative}
 
   function count(el){
     const to = parseFloat(el.dataset.count), dec = el.dataset.dec ? 2 : 0, t0 = performance.now(), dur = 1400;
-    const fmt = v => v.toFixed(dec).replace('.', ',');
+    const fmt = v => { const [a, b] = v.toFixed(dec).split('.'); const i = a.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return b ? i + ',' + b : i; };
     (function tick(now){
       const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1-k, 4);
       el.textContent = fmt(to*e);
