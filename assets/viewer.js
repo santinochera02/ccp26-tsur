@@ -74,7 +74,7 @@
      Con "tiers" en el manifiesto hay dos niveles por página:
      lo/ liviana para pasar hojas, hi/ nítida para la página quieta y el zoom. */
   let tiers = false;
-  const url = (n, hi) => 'pages/' + (tiers ? (hi ? 'hi/' : 'lo/') : '') + encodeURIComponent(pages[n].file) + (pages[n].single ? '?v=2' : '');
+  const url = (n, hi) => 'pages/' + (tiers ? (hi ? 'hi/' : 'lo/') : '') + encodeURIComponent(pages[n].file) + (pages[n].single ? '?v=3' : '');
   const ok = (im) => im && im.complete && im.naturalWidth > 0;
   const LIMIT = { l:12, h:3 };         // cuántas guardar decodificadas
   function load(n, hi){
