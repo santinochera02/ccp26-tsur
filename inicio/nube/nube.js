@@ -74,7 +74,7 @@
     if(cv.width!==W || cv.height!==H){ cv.width=W; cv.height=H; }
     const asp=W/H;
     /* en pantallas angostas (celu) aleja un poco para no cortar de más; muestra el mismo territorio (R fijo) */
-    const dEff = o.d * Math.min(1.22, Math.max(1, 1.08/asp));
+    const dEff = o.d * Math.min(1.4, Math.max(1, 1.28/asp));
     gl.viewport(0,0,cv.width,cv.height);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(u.M,false,mat(dEff,o.el,az,o.cx,o.cy,asp));
