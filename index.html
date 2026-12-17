@@ -296,6 +296,50 @@ section{position:relative}
   -webkit-user-drag:none; pointer-events:none; will-change:transform}
 .lb-hint{color:rgba(255,255,255,.5); font-size:12px}
 
+/* ---------- NUEVO · territorio (nube de puntos) ---------- */
+.terr{background-color:var(--ink); color:#fff}
+.terr .shead p{color:rgba(255,255,255,.55)}
+/* la nube real (WebGL) va sobre un canvas transparente: flota sobre la grilla, sin caja ni recorte */
+.terr-stage{position:relative; width:100%; aspect-ratio:16/9; overflow:hidden}
+.terr-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.terr-stage .terr-fallback{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .4s}
+.terr-stage.nofx canvas{display:none}
+.terr-stage.nofx .terr-fallback{opacity:1}
+.terr-cap{display:flex; justify-content:space-between; gap:18px; margin-top:14px; font-size:12.5px;
+  letter-spacing:.02em; color:rgba(255,255,255,.52)}
+.terr-cap b{font-weight:500; color:rgba(255,255,255,.82)}
+.terr-ref{display:flex; flex-wrap:wrap; gap:7px 18px}
+.terr-ref span{display:inline-flex; align-items:center; gap:7px; color:rgba(255,255,255,.6); white-space:nowrap}
+.terr-ref i{width:9px; height:9px; border-radius:2px; flex:none}
+@media (max-width:860px){ .terr-stage{aspect-ratio:4/3} }
+@media (max-width:620px){ .terr-cap{flex-direction:column; gap:14px} }
+
+/* ---------- NUEVO · videos en uso ---------- */
+.uso{background-color:var(--ink); color:#fff}
+.uso .shead p{color:rgba(255,255,255,.55)}
+.vrow{display:grid; gap:clamp(10px,1.4vw,20px); margin-bottom:clamp(10px,1.4vw,20px)}
+.vrow:last-child{margin-bottom:0}
+.vrow.c3{grid-template-columns:repeat(3,1fr)}
+.vrow.c2{grid-template-columns:repeat(2,1fr)}
+.vfig{position:relative; margin:0; overflow:hidden; background:#111; aspect-ratio:4/5}
+.vrow.c2 .vfig{aspect-ratio:3/4}
+.vfig video{width:100%; height:100%; object-fit:cover; display:block}
+.vfig figcaption{position:absolute; left:0; right:0; bottom:0; padding:48px 15px 14px; font-size:12px; letter-spacing:.03em;
+  line-height:1.4; background:linear-gradient(transparent, rgba(0,0,0,.62)); color:rgba(255,255,255,.92)}
+.vfig figcaption b{font-weight:500; color:#fff}
+@media (max-width:860px){ .vrow.c3,.vrow.c2{grid-template-columns:1fr} .vfig,.vrow.c2 .vfig{aspect-ratio:16/11} }
+
+/* ---------- NUEVO · cierre (film) ---------- */
+.film{position:relative; background:var(--ink); overflow:hidden}
+.film .box{position:relative; width:100%; height:min(82vh,760px); background:#000; overflow:hidden}
+.film video{width:100%; height:100%; object-fit:cover; display:block}
+.film .tag{position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; gap:18px;
+  padding:0 var(--pad) clamp(22px,4vw,46px); pointer-events:none;
+  background:linear-gradient(transparent, rgba(0,0,0,.5))}
+.film .tag h3{margin:0; color:#fff; font-weight:500; letter-spacing:-.055em; line-height:.9; font-size:clamp(30px,5vw,70px)}
+.film .tag span{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.6)}
+@media (max-width:760px){ .film .box{height:min(64vh,520px)} }
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important; transition:none !important}
   .rv{opacity:1; transform:none} .title .ln span{transform:none} .hero-meta{opacity:1}
@@ -381,11 +425,35 @@ section{position:relative}
   </div>
 </section>
 
+<!-- ======================= TERRITORIO · NUBE ======================= -->
+<section class="terr gridbg dark" id="territorio">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.02</span>
+      <h2 class="rv d1">El territorio</h2>
+      <p class="rv d2">El Prado, un paisaje que ya existe: un tramo de ciudad donde el verde predomina sobre la trama. Un valor a integrar, no una condición a resolver.</p>
+    </div>
+    <div class="terr-stage rv d1" id="nubeStage">
+      <canvas id="nubeCv"></canvas>
+      <img class="terr-fallback" src="inicio/nube/nube_fallback.webp" alt="Nube de puntos del Prado" />
+    </div>
+    <div class="terr-cap rv d2">
+      <span><b>Nube de puntos</b> · primero el sitio, luego las capas que se superponen</span>
+      <div class="terr-ref">
+        <span><i style="background:#c6c6c2"></i>Trama construida</span>
+        <span><i style="background:#5fd27f"></i>Sistema verde</span>
+        <span><i style="background:#2a3bff"></i>Arroyo Miguelete</span>
+        <span><i style="background:#5c73ff"></i>Instituciones</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= IMÁGENES ======================= -->
 <section class="imgs gridbg dark" id="imagenes">
   <div class="wrap">
     <div class="shead">
-      <span class="folio rv">.02</span>
+      <span class="folio rv">.03</span>
       <h2 class="rv d1">Imágenes</h2>
       <p class="rv d2">Imágenes ilustrativas de los espacios del proyecto.</p>
     </div>
@@ -399,11 +467,31 @@ section{position:relative}
   </div>
 </section>
 
+<!-- ======================= EN USO · VIDEOS ======================= -->
+<section class="uso gridbg dark" id="uso">
+  <div class="wrap">
+    <div class="shead">
+      <span class="folio rv">.04</span>
+      <h2 class="rv d1">En uso</h2>
+      <p class="rv d2">Misma estructura, distintos usos: la sala y la piel cambian con el día y con la noche.</p>
+    </div>
+    <div class="vrow c3 rv">
+      <figure class="vfig"><video data-src="inicio/video/sala_dia.mp4" poster="inicio/video/sala_dia.webp" muted loop playsinline preload="none"></video><figcaption><b>Día</b> · música, con la sala abierta al parque</figcaption></figure>
+      <figure class="vfig"><video data-src="inicio/video/sala_noche.mp4" poster="inicio/video/sala_noche.webp" muted loop playsinline preload="none"></video><figcaption><b>Noche</b> · danza con telas colgadas desde arriba</figcaption></figure>
+      <figure class="vfig"><video data-src="inicio/video/pb_taller.mp4" poster="inicio/video/pb_taller.webp" muted loop playsinline preload="none"></video><figcaption><b>Taller</b> · en la planta baja, abierto al parque</figcaption></figure>
+    </div>
+    <div class="vrow c2 rv d1">
+      <figure class="vfig"><video data-src="inicio/video/ext_dia_noche.mp4" poster="inicio/video/ext_dia_noche.webp" muted loop playsinline preload="none"></video><figcaption><b>Del día a la noche</b> · la caja traslúcida se enciende</figcaption></figure>
+      <figure class="vfig"><video data-src="inicio/video/ext_cine.mp4" poster="inicio/video/ext_cine.webp" muted loop playsinline preload="none"></video><figcaption><b>Noche</b> · cine al aire libre, en el parque</figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= LÁMINAS ======================= -->
 <section class="lams gridbg blue" id="laminas">
   <div class="wrap">
     <div class="shead">
-      <span class="folio rv">.03</span>
+      <span class="folio rv">.05</span>
       <h2 class="rv d1">Láminas</h2>
       <p class="rv d2">Las seis láminas A3 presentadas en la entrega final. Tocá una para verla grande y acercarte.</p>
     </div>
@@ -415,7 +503,7 @@ section{position:relative}
 <section class="gridbg" id="programa">
   <div class="wrap">
     <div class="shead">
-      <span class="folio rv">.04</span>
+      <span class="folio rv">.06</span>
       <h2 class="rv d1">Programa</h2>
       <p class="rv d2">Locales y superficies, tal como figuran en las plantas de la carpeta.</p>
     </div>
@@ -455,11 +543,19 @@ section{position:relative}
   </div>
 </section>
 
+<!-- ======================= CIERRE · FILM ======================= -->
+<section class="film dark" id="cierre" aria-label="Cierre">
+  <div class="box rv">
+    <video data-src="inicio/video/cierre_film.mp4" poster="inicio/video/cierre_film.webp" muted loop playsinline preload="none"></video>
+    <div class="tag"><h3>Centro Cultural Prado</h3><span>CCP—26 · TFC</span></div>
+  </div>
+</section>
+
 <!-- ======================= CARPETA ======================= -->
 <section class="folder gridbg dark" id="carpeta">
   <div class="wrap">
     <div>
-      <span class="folio rv">.05</span>
+      <span class="folio rv">.07</span>
       <h2 class="rv d1">CCP—26<sup class="tm">TFC</sup></h2>
       <p class="rv d2">La entrega completa, página por página, como una revista: 159 páginas en doce secciones, de las aproximaciones al proyecto ejecutivo y sus instalaciones.</p>
       <a class="big-cta rv d3" href="carpeta.html">ABRIR CARPETA
@@ -740,6 +836,28 @@ section{position:relative}
     // se esconde cuando la sección Carpeta (o el pie) ya está en pantalla
     new IntersectionObserver(es => mini.classList.toggle('away', es[0].isIntersecting), {threshold:.25}).observe($('#carpeta'));
   }
+
+  /* ---------- nube del Prado · crudo real (WebGL), carga perezosa de datos + motor ---------- */
+  const nubeStage = $('#nubeStage');
+  if(nubeStage){
+    let cargada = false;
+    const load = src => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    new IntersectionObserver((es, obs) => {
+      if(!es[0].isIntersecting || cargada) return;
+      cargada = true; obs.disconnect();
+      load('inicio/nube/nube_data.js').then(() => load('inicio/nube/nube.js')).catch(() => nubeStage.classList.add('nofx'));
+    }, {rootMargin:'600px 0px'}).observe(nubeStage);
+  }
+
+  /* ---------- videos nuevos: cargan y se reproducen al entrar en pantalla ---------- */
+  const vIO = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if(e.isIntersecting){
+      if(!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+      const p = v.play(); if(p && p.catch) p.catch(()=>{});
+    } else v.pause();
+  }), {threshold:.2, rootMargin:'200px 0px'});
+  $$('video[data-src]').forEach(v => vIO.observe(v));
 
   onScroll();
 })();
