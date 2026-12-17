@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCP 26 · nube de puntos</title>
+<style>
+  :root{--azul:#1f2bff;--ff:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#111;font-family:var(--ff)}
+  /* diapo cuadrada 1:1 centrada */
+  #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100vw,100vh);height:min(100vw,100vh);background:#000;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+  #c{position:absolute;inset:0;display:block}
+  #ui{position:absolute;inset:0;pointer-events:none;color:#fff}
+  #band{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    padding:20px 26px 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  #head{position:absolute;left:26px;bottom:62px}
+  .kick{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#8f97ff;margin-bottom:10px}
+  .ttl{font-weight:500;font-size:clamp(26px,5vw,52px);letter-spacing:-.02em;line-height:.95}
+  .ttl b{color:var(--azul);font-weight:500}
+  #bar{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:7px;pointer-events:auto}
+  #bar button{font-family:var(--ff);font-size:11.5px;color:#fff;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);padding:7px 12px;border-radius:999px;cursor:pointer}
+  #bar button.on{background:#fff;color:#000;border-color:#fff}
+  #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:9;
+    color:rgba(255,255,255,.6);font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:opacity .7s}
+  #load.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="ui">
+    <div id="band"><span>CCP · 26</span><span>NUBE · MODELO REAL</span></div>
+    <div id="head"><div class="kick">Centro Cultural Prado</div><div class="ttl">Una <b>plataforma</b><br>cultural</div></div>
+  </div>
+  <div id="bar">
+    <button data-m="0" class="on">Finos</button>
+    <button data-m="1">Densos</button>
+    <button data-m="2">Azul</button>
+  </div>
+  <div id="load">Generando la nube…</div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="model_data.js"></script>
+<script>
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(40,1,.1,8000);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=.08; controls.autoRotate=true; controls.autoRotateSpeed=.6;
+function fit(){ const d=Math.min(innerWidth,innerHeight); renderer.setSize(d,d); camera.aspect=1; camera.updateProjectionMatrix(); }
+fit(); addEventListener('resize',fit);
+
+function b64buf(s){const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer;}
+function gnum(n){const m=/^(\d{2})__/.exec(n);return m?parseInt(m[1],10):0;}
+
+let mat;
+new THREE.GLTFLoader().parse(b64buf(window.CCP_GLB_B64),'',gltf=>{
+  gltf.scene.updateMatrixWorld(true);
+  // juntar triángulos del edificio (sistemas 1..14), con su área
+  const tris=[]; let total=0;
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),ab=new THREE.Vector3(),ac=new THREE.Vector3();
+  gltf.scene.traverse(o=>{
+    if(!o.isMesh) return; const g=gnum(o.name); if(g<1||g>14) return;
+    const p=o.geometry.attributes.position, idx=o.geometry.index, m=o.matrixWorld;
+    const n = idx? idx.count : p.count;
+    for(let i=0;i<n;i+=3){
+      const ia=idx?idx.getX(i):i, ib=idx?idx.getX(i+1):i+1, ic=idx?idx.getX(i+2):i+2;
+      a.fromBufferAttribute(p,ia).applyMatrix4(m);
+      b.fromBufferAttribute(p,ib).applyMatrix4(m);
+      c.fromBufferAttribute(p,ic).applyMatrix4(m);
+      ab.subVectors(b,a); ac.subVectors(c,a);
+      const area=ab.cross(ac).length()*0.5;
+      if(area>1e-6){ tris.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z, area); total+=area; }
+    }
+  });
+  // sembrar puntos proporcional al área
+  const TARGET=480000, out=[];
+  for(let t=0;t<tris.length;t+=10){
+    const area=tris[t+9]; let k=area/total*TARGET;
+    let ki=Math.floor(k); if(Math.random()<k-ki) ki++;
+    const ax=tris[t],ay=tris[t+1],az=tris[t+2],bx=tris[t+3],by=tris[t+4],bz=tris[t+5],cx=tris[t+6],cy=tris[t+7],cz=tris[t+8];
+    for(let j=0;j<ki;j++){
+      let r1=Math.random(), r2=Math.random(); if(r1+r2>1){r1=1-r1;r2=1-r2;}
+      out.push(ax+r1*(bx-ax)+r2*(cx-ax), ay+r1*(by-ay)+r2*(cy-ay), az+r1*(bz-az)+r2*(cz-az));
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(out,3));
+  geo.computeBoundingBox();
+  const bb=geo.boundingBox, ctr=bb.getCenter(new THREE.Vector3()), sz=bb.getSize(new THREE.Vector3());
+  geo.translate(-ctr.x,-ctr.y,-ctr.z);
+  mat=new THREE.PointsMaterial({size:0.05,color:0xffffff,sizeAttenuation:true,transparent:true,opacity:.9,depthWrite:false});
+  scene.add(new THREE.Points(geo,mat));
+  const maxd=Math.max(sz.x,sz.y,sz.z);
+  controls.target.set(0,0,0);
+  camera.position.set(maxd*0.8,maxd*0.42,maxd*0.95);
+  camera.near=maxd/200; camera.far=maxd*40; camera.updateProjectionMatrix();
+  console.log('puntos sembrados:', out.length/3);
+  document.getElementById('load').classList.add('off');
+}, err=>{ document.getElementById('load').textContent='Error al generar la nube'; console.error(err); });
+
+const modes=[{size:0.05,color:0xffffff,opacity:.9},{size:0.09,color:0xffffff,opacity:.95},{size:0.07,color:0x9aa2ff,opacity:.92}];
+document.querySelectorAll('#bar button').forEach(bt=>bt.addEventListener('click',()=>{
+  document.querySelectorAll('#bar button').forEach(x=>x.classList.remove('on')); bt.classList.add('on');
+  if(!mat)return; const m=modes[+bt.dataset.m]; mat.size=m.size; mat.color.setHex(m.color); mat.opacity=m.opacity; mat.needsUpdate=true;
+}));
+
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+</script>
+</body>
+</html>
