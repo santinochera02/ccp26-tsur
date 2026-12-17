@@ -187,23 +187,6 @@ section{position:relative}
 .g2{grid-column:9 / span 4; aspect-ratio:auto}
 .g3,.g4,.g5{grid-column:span 4; aspect-ratio:4/5}
 @media (max-width:860px){ .g1{grid-column:1/-1} .g2{grid-column:1/-1; aspect-ratio:3/4} .g3,.g4,.g5{grid-column:1/-1} }
-.ph video{width:100%; height:100%; object-fit:cover; display:block}
-.phv{cursor:default}
-.vwide{grid-column:1/-1; aspect-ratio:1920/950}
-.vtall{grid-column:span 6; aspect-ratio:4/5}
-@media (max-width:860px){ .vwide,.vtall{grid-column:1/-1} }
-/* nube 3d */
-.nube-stage{position:relative; width:100%; aspect-ratio:16/10; background:#000; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.08); margin-top:clamp(18px,2.4vw,34px)}
-.nube-stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
-.nube-play{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; cursor:pointer; color:#fff;
-  background:radial-gradient(circle at 50% 46%, rgba(31,43,255,.14), transparent 62%), #000; border:0; font-family:inherit; transition:background .4s}
-.nube-play:hover{background:radial-gradient(circle at 50% 46%, rgba(31,43,255,.24), transparent 62%), #000}
-.nube-play .np-ic{width:62px; height:62px; border-radius:999px; border:1px solid rgba(255,255,255,.4); position:relative; transition:transform .3s, border-color .3s}
-.nube-play:hover .np-ic{transform:scale(1.07); border-color:#fff}
-.nube-play .np-ic::after{content:""; position:absolute; left:54%; top:50%; transform:translate(-50%,-50%); border-style:solid; border-width:9px 0 9px 15px; border-color:transparent transparent transparent #fff}
-.nube-play .np-tx{font-size:15px; font-weight:500; letter-spacing:.01em}
-.nube-play .np-sub{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.5)}
-@media (max-width:860px){ .nube-stage{aspect-ratio:1/1} }
 .quote{grid-column:1/-1; display:grid; grid-template-columns:repeat(12,1fr); gap:20px; padding:clamp(48px,7vw,110px) 0 clamp(8px,2vw,24px)}
 .quote p{grid-column:3 / span 8; margin:0; font-size:clamp(22px,2.8vw,42px); line-height:1.16; letter-spacing:-.03em; font-weight:300}
 .quote span{grid-column:3 / span 8; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5)}
@@ -412,27 +395,6 @@ section{position:relative}
       <figure class="ph g3 rv" data-i="2"><img src="inicio/img/r03-doble-altura.webp" alt="Imagen ilustrativa de la sala polivalente" loading="lazy" /><figcaption><b>03</b><span>Imagen ilustrativa de la sala polivalente</span></figcaption></figure>
       <figure class="ph g4 rv d1" data-i="3"><img src="inicio/img/r05-taller.webp" alt="Imagen ilustrativa de talleres" loading="lazy" /><figcaption><b>04</b><span>Imagen ilustrativa de talleres</span></figcaption></figure>
       <figure class="ph g5 rv d2" data-i="4"><img src="inicio/img/r04-parque.webp" alt="Imagen ilustrativa exterior" loading="lazy" /><figcaption><b>05</b><span>Imagen ilustrativa exterior</span></figcaption></figure>
-      <figure class="ph phv vwide rv"><video src="inicio/video/dia_noche.mp4" poster="inicio/video/dia_noche.jpg" muted loop playsinline preload="none" aria-label="El exterior del día a la noche"></video><figcaption><b>06</b><span>Del día a la noche</span></figcaption></figure>
-      <figure class="ph phv vtall rv d1"><video src="inicio/video/sala_noche.mp4" poster="inicio/video/sala_noche.jpg" muted loop playsinline preload="none" aria-label="La sala de noche"></video><figcaption><b>07</b><span>Sala · noche</span></figcaption></figure>
-      <figure class="ph phv vtall rv d2"><video src="inicio/video/pb_taller.mp4" poster="inicio/video/pb_taller.jpg" muted loop playsinline preload="none" aria-label="La planta baja con el taller en uso"></video><figcaption><b>08</b><span>Planta baja · taller en uso</span></figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= NUBE 3D ======================= -->
-<section class="nube gridbg dark" id="nube">
-  <div class="wrap">
-    <div class="shead">
-      <span class="folio rv">.03</span>
-      <h2 class="rv d1">La nube</h2>
-      <p class="rv d2">El edificio entero como nube de puntos, el modelo real. Arrastrá para girarlo y cambiá la densidad.</p>
-    </div>
-    <div class="nube-stage rv d1" id="nubeStage">
-      <button class="nube-play" id="nubePlay" type="button" aria-label="Activar la nube de puntos 3D">
-        <span class="np-ic" aria-hidden="true"></span>
-        <span class="np-tx">Activar la nube 3D</span>
-        <span class="np-sub">WebGL · ~12 MB · arrastrá para girar</span>
-      </button>
     </div>
   </div>
 </section>
@@ -441,7 +403,7 @@ section{position:relative}
 <section class="lams gridbg blue" id="laminas">
   <div class="wrap">
     <div class="shead">
-      <span class="folio rv">.04</span>
+      <span class="folio rv">.03</span>
       <h2 class="rv d1">Láminas</h2>
       <p class="rv d2">Las seis láminas A3 presentadas en la entrega final. Tocá una para verla grande y acercarte.</p>
     </div>
@@ -453,7 +415,7 @@ section{position:relative}
 <section class="gridbg" id="programa">
   <div class="wrap">
     <div class="shead">
-      <span class="folio rv">.05</span>
+      <span class="folio rv">.04</span>
       <h2 class="rv d1">Programa</h2>
       <p class="rv d2">Locales y superficies, tal como figuran en las plantas de la carpeta.</p>
     </div>
@@ -497,7 +459,7 @@ section{position:relative}
 <section class="folder gridbg dark" id="carpeta">
   <div class="wrap">
     <div>
-      <span class="folio rv">.06</span>
+      <span class="folio rv">.05</span>
       <h2 class="rv d1">CCP—26<sup class="tm">TFC</sup></h2>
       <p class="rv d2">La entrega completa, página por página, como una revista: 159 páginas en doce secciones, de las aproximaciones al proyecto ejecutivo y sus instalaciones.</p>
       <a class="big-cta rv d3" href="carpeta.html">ABRIR CARPETA
@@ -767,29 +729,7 @@ section{position:relative}
     else if(e.key==='-'){ const r = lbV.getBoundingClientRect(); zoomAt(Z.s/1.4, r.left+r.width/2, r.top+r.height/2); }
     else if(e.key==='0') reset();
   });
-  $$('.ph:not(.phv)').forEach(f => f.addEventListener('click', () => open(RENDERS, +f.dataset.i)));
-
-  /* ---------- videos de la galería: reproducir al entrar en vista ---------- */
-  const vids = $$('.phv video');
-  if(vids.length){
-    const vio = new IntersectionObserver(es => es.forEach(e => {
-      const v = e.target;
-      if(e.isIntersecting){ if(v.preload === 'none') v.preload = 'auto'; v.play().catch(()=>{}); }
-      else v.pause();
-    }), {threshold:.25});
-    vids.forEach(v => vio.observe(v));
-  }
-
-  /* ---------- nube 3d: cargar el visor al tocar ---------- */
-  const nubeStage = $('#nubeStage'), nubePlay = $('#nubePlay');
-  if(nubePlay){
-    nubePlay.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = 'nube/index.html'; f.title = 'Nube de puntos · CCP—26';
-      f.loading = 'eager'; f.setAttribute('allow', 'fullscreen');
-      nubeStage.innerHTML = ''; nubeStage.appendChild(f);
-    }, {once:true});
-  }
+  $$('.ph').forEach(f => f.addEventListener('click', () => open(RENDERS, +f.dataset.i)));
   const A3SET = A3.map(([t], n) => [`inicio/a3/a3-${String(n+1).padStart(2,'0')}.webp`, t]);
   $$('.lam').forEach(f => f.addEventListener('click', () => open(A3SET, +f.dataset.n)));
 
