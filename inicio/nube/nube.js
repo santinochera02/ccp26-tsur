@@ -18,7 +18,7 @@
   const T3 = [1.4, 5.6, 10, 14.6]; // segundos en que entra cada capa (verde, arroyo, instituciones, proyecto)
   const SMAX = 17;                 // al llegar acá las capas quedan completas y solo sigue girando
 
-  function mat(d,el,az,cx,cy){const f=1/tan,nr=5,fr=5000,e=el*Math.PI/180,a=az*Math.PI/180,D=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=[D[0]*d+cx,D[1]*d+cy,D[2]*d],Q=[-Math.sin(a),Math.cos(a),0],U=[-Math.sin(e)*Math.cos(a),-Math.sin(e)*Math.sin(a),Math.cos(e)],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],A=(fr+nr)/(fr-nr),B=-2*fr*nr/(fr-nr),g=f*9/16,k=dt(D,E);
+  function mat(d,el,az,cx,cy,asp){const f=1/tan,nr=5,fr=5000,e=el*Math.PI/180,a=az*Math.PI/180,D=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=[D[0]*d+cx,D[1]*d+cy,D[2]*d],Q=[-Math.sin(a),Math.cos(a),0],U=[-Math.sin(e)*Math.cos(a),-Math.sin(e)*Math.sin(a),Math.cos(e)],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],A=(fr+nr)/(fr-nr),B=-2*fr*nr/(fr-nr),g=f/asp,k=dt(D,E);
     const r=[[Q[0]*g,Q[1]*g,0,-dt(Q,E)*g],[U[0]*f,U[1]*f,U[2]*f,-dt(U,E)*f],[-D[0]*A,-D[1]*A,-D[2]*A,k*A+B],[-D[0],-D[1],-D[2],k]],o=new Float32Array(16);
     for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[j*4+i]=r[i][j];return o;}
 
@@ -67,12 +67,17 @@
   let niv=1, ac=0, nc=0, tp=0, t0=0, raf=0;
 
   function dib(s, az){
-    const f=Q[niv][0], o=POSE;
-    const W=Math.round(Math.max(900, Math.min(2600, cv.clientWidth*(devicePixelRatio||1)*Q[niv][1])));
-    if(cv.width!==W){ cv.width=W; cv.height=Math.round(W*9/16); }
+    const f=Q[niv][0], o=POSE, dpr=devicePixelRatio||1;
+    const cw=cv.clientWidth||16, ch=cv.clientHeight||9;
+    const W=Math.round(Math.max(700, Math.min(2600, cw*dpr*Q[niv][1])));
+    const H=Math.max(1, Math.round(W*ch/cw));
+    if(cv.width!==W || cv.height!==H){ cv.width=W; cv.height=H; }
+    const asp=W/H;
+    /* en pantallas angostas (celu) aleja un poco para no cortar de más; muestra el mismo territorio (R fijo) */
+    const dEff = o.d * Math.min(1.22, Math.max(1, 1.08/asp));
     gl.viewport(0,0,cv.width,cv.height);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(u.M,false,mat(o.d,o.el,az,o.cx,o.cy));
+    gl.uniformMatrix4fv(u.M,false,mat(dEff,o.el,az,o.cx,o.cy,asp));
     gl.uniform2f(u.O,o.ox,o.oy);
     gl.uniform1f(u.F, cv.height/2/tan*Math.pow(f,-.42));
     gl.uniform1f(u.uR,o.R); gl.uniform1f(u.uP,o.P);
